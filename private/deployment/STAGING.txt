@@ -128,6 +128,7 @@ Work completed in this preparation session
   gates. This development host's ownership/DB grants have not been changed.
 
 Environment display: private/site.php must set environment=development on dev
-and environment=staging on staging. Only development displays the website red
-DEVELOPMENT SITE banner. See private/site.example.php. VS Code colours are
+and environment=staging on staging. Development displays a red DEVELOPMENT SITE
+banner; staging displays a yellow STAGING SITE banner. Set environment=production
+on live to remove the banner and its layout offsets. See private/site.example.php. VS Code colours are
 server/user settings outside Git and are unrelated to website output.
