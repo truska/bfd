@@ -1556,6 +1556,7 @@
 !/web/wccms/logout.php
 !/web/wccms/media.php
 !/web/wccms/order.php
+!/web/wccms/orders.php
 !/web/wccms/product.php
 !/web/wccms/products.php
 !/web/wccms/refund-order.php

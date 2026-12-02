@@ -27,7 +27,7 @@ const {request}=require('playwright');
   if(oldCart.status()!==303||!oldCart.headers().location.endsWith('/cart'))throw Error('Legacy cart redirect failed');
   const webhook=await api.post('/stripe-webhook.php',{data:{id:'invalid-boundary-probe'}});
   if(webhook.status()!==400)throw Error('Unsigned webhook accepted');
-  for(const path of ['/wccms/products.php','/wccms/action-log.php','/wccms/email-log.php']){
+  for(const path of ['/wccms/','/wccms/index.php','/wccms/orders.php','/wccms/orders.php?view=refunds','/wccms/products.php','/wccms/action-log.php','/wccms/email-log.php']){
    const cms=await api.get(path,{maxRedirects:0});
    if(cms.status()!==303||!cms.headers().location.endsWith('/wccms/login.php'))throw Error('CMS login boundary failed: '+path);
   }

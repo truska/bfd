@@ -28,7 +28,7 @@ if(($_SERVER['REQUEST_METHOD'] ?? 'GET')==='POST'){
 }
 wc_page_start('Refund Order',true);
 ?>
-<div class="d-flex gap-2 mb-4"><a class="btn btn-sm btn-outline-secondary" href="/wccms/">Back to Orders</a><a class="btn btn-sm btn-outline-secondary" href="order.php?id=<?=(int)$order['id']?>">View Order</a></div>
+<div class="d-flex gap-2 mb-4"><a class="btn btn-sm btn-outline-secondary" href="/wccms/orders.php">Back to Orders</a><a class="btn btn-sm btn-outline-secondary" href="order.php?id=<?=(int)$order['id']?>">View Order</a></div>
 <div class="card" style="max-width:700px"><div class="card-body p-4">
 <h2 class="h5">Full or Partial Refund</h2><p class="order-reference"><?=wc_e($order['public_id'])?></p><p>Customer: <strong><?=wc_e($order['customer_name'])?></strong></p>
 <div class="d-flex gap-4 flex-wrap mb-4"><span>Order Total: <strong>£<?=wc_cart_decimal((int)$order['total_pence'])?></strong></span><span>Refunded: <strong>£<?=wc_cart_decimal((int)$order['refunded_pence'])?></strong></span><span>Available: <strong>£<?=wc_cart_decimal($remaining)?></strong></span></div>

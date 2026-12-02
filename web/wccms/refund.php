@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__DIR__,2).'/private/commerce/bootstrap.php';
 $admin=wc_admin_require($conn,'orders.refund');$review=$_SESSION['wc_refund_review']??null;
-if(!$review||$review['actor']!==(int)$admin['id'])wc_redirect('/wccms/');
+if(!$review||$review['actor']!==(int)$admin['id'])wc_redirect('/wccms/orders.php');
 $order=wc_cart_query($conn,'SELECT * FROM wc_orders WHERE id=?',[$review['order_id']])->fetch(PDO::FETCH_ASSOC);
 if(!$order){http_response_code(404);exit;}
 if($_SERVER['REQUEST_METHOD']==='POST'){

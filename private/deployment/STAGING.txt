@@ -144,3 +144,7 @@ CMS Logs: Action Log (existing audit-event foundation) and Email Log (sent/defau
 queued/failed filters) are available to settings.manage accounts. Read-only views,
 no schema migration required. Email bodies/tokens/attachments are not exposed.
 See private/commerce/LOGS.md and run php8.4 web/tests/cms-logs.php on staging.
+
+CMS landing page is now a placeholder Dashboard for every authenticated role.
+Order Management lives at /wccms/orders.php; refunds at orders.php?view=refunds.
+Existing /wccms/?view=refunds bookmarks redirect after login. No schema migration.
