@@ -1,0 +1,47 @@
+# CMS project rules
+
+- Session handover: read `.agents/HANDOVER.txt` when resuming this project, especially before Git/staging work. Latest security review is `../private/reviews/security-review-2026-12-02.txt`.
+
+- Unless specifically overridden, all user-facing date displays use an ordinal day, abbreviated English month and four-digit year, e.g. 2nd Dec 2026 (PHP jS M Y), especially on the front end. Date input controls may retain their required numeric format. Times use 24-hour HH:mm and Europe/London local time. Handle GMT/BST automatically on the server with the Europe/London timezone; never use a fixed UK offset or browser timezone for display.
+- Persist instants in UTC and explicitly use UTC database sessions. Convert timestamps to Europe/London at presentation. Date-only values (such as delivery dates) must never shift timezone. Search by a local date using London midnight boundaries converted to UTC, including DST transition days.
+- Use the shared private/date-time.php helpers for date presentation and local-day filtering. Apply these rules to every new or updated CMS screen.
+- CMS navigation uses Title Case, expandable sections, and Font Awesome icons referenced by IDs in the icons table. Desktop collapse retains an icon-only sidebar, including submenu icons. Only one menu section opens at a time.
+- CMS tables include column-heading search/filter and sort controls, row selection, Select All and Deselect All controls above and below, 20-row pagination, and an Actions column on the right unless explicitly changed.
+- Row actions use compact icon-only buttons with descriptive accessible names and hover labels.
+- Refunds have a dedicated page; keep refund entry forms off the order details page.
+
+- Customer payments use Stripe Payment Element with Checkout Sessions (`ui_mode=elements`) and Express Checkout for Apple Pay/Google Pay. Collect contact and recipient delivery details in the basket, preserve them at checkout, and keep billing and recipient addresses distinct. Keep server-validated amounts, CSRF, ownership checks, idempotency and signed webhooks. Development is strictly Stripe test mode. Wallet domains must be registered for the corresponding Stripe mode.
+
+- All application email must use the shared private/mail service (`wc_mail_send` or transactional `wc_mail_enqueue`), never direct PHP `mail()`. It supports plain text, HTML, attachments, To/CC/BCC and Reply-To. Use a unique business-event dedupe key for transactional emails.
+- Development email routing is locked in private/mail/policy.php: every To/CC/BCC and Reply-To is redirected to bfd@truska.com. Keep SMTP credentials outside the web root; never allow form fields or per-message options to alter routing, sender or transport. Preserve the lock unless explicitly instructed to change it for go-live.
+- Payment receipts are queued transactionally only after confirmed payment, To the customer, CC the configured site owner and BCC bfd@truska.com before the development redirect is applied. Do not send inside database transactions. Retry queued delivery via private/mail/worker.php; unique keys prevent duplicate webhook receipts.
+
+- Delivery addresses belong to individual basket items and are selected at the Buy button using Ideal Postcodes after the local postcode allowlist passes. Support address reuse and a manual fallback. Keep the Ideal API key private, send the configured site Origin/Referer, and protect paid lookups with CSRF, request limits and server-held selection tokens.
+- Group deliveries by the complete property/sub-building address and date. Charge the site-scoped fixed fee once per group (initially £4.99), never by item count or product weight. Different dates and different flats are different deliveries; collection is free. Delivery instructions belong to each product line and must remain distinct when lines share one delivery fee. Optional shared delivery notes belong to the group. Snapshot both on the order and display them in the CMS and receipts.
+- Require buyer contact details once and worldwide cardholder billing details, including for collection. Offer reuse of a basket delivery address for billing, otherwise collect a separate billing address. Keep buyer and recipient details distinct. A multi-address order has one Stripe payment with a separate delivery-charge line per group; do not represent multiple destinations using one arbitrary Stripe shipping address.
+- Editable business values live in site-scoped wc_settings and are managed under Settings → Delivery with settings.manage permission and an audit record. API keys and SMTP credentials remain in private server files. Preserve historical orders and their original delivery-fee snapshots.
+
+- Delivery eligibility and the public postcode list use the existing postcode table (showonweb = Yes), managed under CMS Settings → Delivery. Keep the buy page and basket list in sync with validation; never hardcode a separate allowlist.
+
+- All postcode inputs use uppercase, and delivery and billing postcodes must be normalized to uppercase server-side before saving.
+
+- This deployment is a single site. Product management has no site-sharing selector. Product forms reuse checked catalogue field definitions plus legacy cms_form_field labels/order; do not expose unused generic shop fields or execute metadata SQL/hooks.
+- products.showonweb = No hides only from the storefront. products.archived_at removes a product from normal CMS management and forces showonweb = No. Restore/purge belong to a later separate high-level admin tool, never the Products menu. Keep order snapshots intact. Out of Stock is separate and maps inversely to products.instock (default Out of Stock = No).
+- Media uploads retain one content-hashed original under filestore/images/products/original (not publicly served), and generate WebP-only xs/sm/md/lg derivatives. Image profiles define widths, aspect ratio and contain/cover before upload; new settings must not silently change existing derivatives. Product/gallery renderers use responsive srcset/sizes. Existing product filenames are retained as legacy aliases during migration.
+
+- Product photographs default to their original aspect ratio (product profile 0:0). Do not add square padding to make them fit the gallery; scale width with height auto. Explicit crop/contain profiles remain available for other uses.
+
+- CMS authentication uses a separate wc_cms_session cookie scoped to /wccms, backed by wc_admin_sessions rather than storefront/PHP session files. Idle expiry is 8 hours; absolute expiry is 12 hours. Secure/HttpOnly/SameSite=Lax, strict session IDs, session locking and rotation on sign-in remain required.
+- Admin email sign-in and password-reset links are random 256-bit, stored only as hashes in wc_admin_auth_tokens, purpose-bound, single-use and valid for 15 minutes. GET landing must not consume a token; require CSRF-protected confirmation, and strip the raw token from the URL before rendering. Only active, activated CMS accounts may request access. Keep generic account-existence responses, request throttling and the development email recipient lock. Password resets increment session_version and revoke prior sessions and outstanding auth links.
+
+- Visible platform branding is wITeCanvas: lower-case w/e, capital I/T/C, remaining letters lower-case. Render IT in logo green #8ac340; use the uploaded square logo in the CMS header. Plain-text titles/email subjects retain the same spelling. Do not change hostnames or account credentials to match visual casing.
+
+- Product galleries use fixed widths XS 150, SM 300, MD 600, LG 1200, independent of general image profiles. Main image is the first visible gallery entry by sort,id; keep products.image synchronized. Hover title and expanded-view caption are separate per-product gallery metadata. Do not archive/delete shared image files or associations until explicitly agreed.
+
+- When adding images to a known product/content item, default alt text, hover title and expanded caption to the parent product name/content title. Keep these editable and per association. Backfills and reuse must preserve existing nonblank custom metadata.
+
+- Similar products reached from occasion/section listings use explicit validated section context in product links. Show eligible manual product-similar entries first in sort,id order, then randomly fill to four from visible product-section membership. Exclude the current product, duplicates, hidden/archived/out-of-stock products. Carry context through recommendation links; do not infer it from primary section, referrer or stale session state. Missing/invalid context keeps manual-only behavior until a direct-entry fallback is agreed. Legacy sections-product featured grids are a different collection and must not be treated as product-section occasions by matching numeric IDs.
+
+- Florist Choice listing navigation now carries an explicit collection ID, and automatic recommendations use its visible sections-product members. Keep collection and occasion/section context distinct; manual-first ordering, four-item limit and exclusions apply to both.
+
+- Enforce legacy route retirement in the PHP controller as well as Apache rewrites; direct inside.php?url=... must not re-enable old baskets, receipts or accounts. Only includes/ajaxpostcodecheck.php is a public PHP include endpoint. Bind every URL-derived SQL value, including section banner/text queries, and validate section IDs centrally.

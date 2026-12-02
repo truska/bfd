@@ -1,0 +1,9 @@
+{
+    "stripe-php": {
+        "version": "23.1.0",
+        "source": "https://github.com/stripe/stripe-php/releases/tag/v23.1.0",
+        "archive_sha256": "361994f0ffd54ca67c70c1fb9e63f82e0d31ae6ae3ec8c40a1e2605ba62c6036"
+    },
+    "php": "8.4",
+    "mode": "test"
+}

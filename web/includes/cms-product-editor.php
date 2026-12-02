@@ -1,0 +1,35 @@
+<?php if(empty($GLOBALS['wc_product_editor_view'])){http_response_code(404);exit;} ?>
+
+<link rel="stylesheet" href="/css/product-editor.css?v=3">
+<div data-product-editor>
+<div class="product-editor-toolbar mb-3">
+<ul class="nav nav-tabs" role="tablist" aria-label="Product editor sections">
+<?php foreach(['main'=>'Main','sections'=>'Sections','images'=>'Images'] as $key=>$label): ?><li class="nav-item" role="presentation"><button class="nav-link <?=$activeTab===$key?'active':''?>" id="product-tab-<?=$key?>" data-bs-toggle="tab" data-bs-target="#product-panel-<?=$key?>" type="button" role="tab" aria-controls="product-panel-<?=$key?>" aria-selected="<?=$activeTab===$key?'true':'false'?>"><?=$label?></button></li><?php endforeach; ?></ul>
+<div class="product-editor-actions d-flex gap-2"><a class="btn btn-sm btn-outline-secondary" href="products.php">Back to Products</a><?php if($p&&$p['showonweb']==='Yes'): ?><a class="btn btn-sm btn-outline-secondary" href="/product/item/<?=(int)$id?>" target="_blank" rel="noopener">View Product</a><?php endif; ?></div>
+</div>
+<div class="tab-content">
+<div class="tab-pane <?=$activeTab==='main'?'show active':''?>" id="product-panel-main" role="tabpanel" aria-labelledby="product-tab-main" tabindex="0">
+<section class="card"><div class="card-body p-4"><form method="post" id="product-details-form" data-product-main-form novalidate><?php wc_form_token('admin'); ?><input type="hidden" name="action" value="save"><input type="hidden" name="version" value="<?=(int)($p['catalogue_version']??0)?>">
+<?php $productFields=wc_product_fields($conn);foreach(['name','ref','price','saleprice','out_of_stock','text','shorttext','showonweb'] as $name){$field=$productFields[$name];$options=$field['type']==='yesno'?['Yes'=>'Yes','No'=>'No']:[];wc_catalogue_field($name,$field,(string)($values[$name]??''),$options);} ?>
+<button class="btn btn-primary" name="return_tab" value="main">Save Product</button></form></div></section></div>
+<div class="tab-pane <?=$activeTab==='sections'?'show active':''?>" id="product-panel-sections" role="tabpanel" aria-labelledby="product-tab-sections" tabindex="0"><section class="card"><div class="card-body p-4">
+<?php $sectionField=$productFields['section'];$sectionField['form']='product-details-form';wc_catalogue_field('section',$sectionField,(string)($values['section']??'1'),$sections); ?>
+<fieldset class="mb-3"><legend class="h6">Also Show in Sections</legend><?php foreach($sections as $sectionId=>$name): ?><label class="d-inline-flex gap-2 me-3 mb-2"><input type="checkbox" class="form-check-input" form="product-details-form" name="sections[]" value="<?=(int)$sectionId?>" <?=in_array($sectionId,$assigned)?'checked':''?>><?=wc_e($name)?></label><?php endforeach; ?></fieldset>
+<button class="btn btn-primary" type="submit" form="product-details-form" name="return_tab" value="sections">Save Product</button>
+</div></section></div>
+<div class="tab-pane <?=$activeTab==='images'?'show active':''?>" id="product-panel-images" role="tabpanel" aria-labelledby="product-tab-images" tabindex="0"><section class="card"><div class="card-body p-4">
+<h2 class="h5">Add New Images</h2>
+<?php if(!$id): ?><p>Save the product first, then add images.</p><?php else: ?>
+<form method="post" enctype="multipart/form-data" data-product-upload><?php wc_form_token('admin'); ?><input type="hidden" name="action" value="upload">
+<div class="product-upload-dropzone mb-3" data-upload-dropzone role="button" tabindex="0" aria-label="Choose or drop product images"><strong>Drag and Drop Images Here</strong><span class="small d-block mt-1">or click to choose files</span></div>
+<label class="form-label d-block">Choose Images<input type="file" class="form-control mt-2" name="images[]" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/avif" required></label>
+<p class="small text-muted">Product portfolio: LG 1200px, MD 600px, SM 300px and XS 150px wide, preserving the original proportions. Smaller originals are not enlarged. Originals are retained once; all display sizes are WebP.</p>
+<p class="small text-muted">Up to 10 images / 20 MB per batch; maximum 24 megapixels per image. Animated images use the first frame.</p>
+<div data-upload-previews class="row g-2 mb-3" aria-live="polite"></div><button class="btn btn-primary">Upload Images</button></form>
+<hr class="my-4"><h2 class="h5">Product Gallery</h2><p class="small text-muted">The visible image with the lowest order is the main image. If orders match, the earlier image comes first. Title is the mouse-over text; Caption appears when the image is enlarged.</p>
+<?php $gallery=wc_cart_query($conn,'SELECT * FROM `product-gallery` WHERE productid=? ORDER BY sort,id',[$id])->fetchAll(PDO::FETCH_ASSOC); ?>
+<form method="post"><?php wc_form_token('admin'); ?><input type="hidden" name="action" value="gallery"><div class="row g-3"><?php foreach($gallery as $image): ?><div class="col-sm-6 col-lg-4"><div class="border rounded p-3 h-100"><?=wc_product_image_tag($conn,$image['image'],$image['alttag']??$p['name'],'img-fluid rounded','240px')?><label class="form-label d-block mt-2">Order<input type="number" min="0" max="9999" class="form-control" name="gallery[<?=(int)$image['id']?>][sort]" value="<?=(int)$image['sort']?>"></label><label class="form-label d-block">Alt Text<input class="form-control" maxlength="64" name="gallery[<?=(int)$image['id']?>][alt]" value="<?=wc_e($image['alttag'])?>"></label><label class="form-label d-block">Title<input class="form-control" maxlength="64" name="gallery[<?=(int)$image['id']?>][title]" value="<?=wc_e($image['titletag'])?>"></label><label class="form-label d-block">Caption<textarea class="form-control" rows="3" maxlength="2000" name="gallery[<?=(int)$image['id']?>][caption]"><?=wc_e($image['caption']??'')?></textarea></label><label class="d-block mt-2"><input type="checkbox" name="gallery[<?=(int)$image['id']?>][visible]" <?=$image['showonweb']==='Yes'?'checked':''?>> Show on Web</label></div></div><?php endforeach; ?></div><?php if($gallery): ?><button class="btn btn-outline-secondary my-3">Save Gallery</button><?php else: ?><p class="text-muted">No images yet.</p><?php endif; ?></form>
+<details class="mt-3"><summary>Use an Existing Library Image</summary><form method="post" class="mt-3"><?php wc_form_token('admin'); ?><input type="hidden" name="action" value="attach"><label class="form-label d-block">Library Image<select class="form-select mt-2" name="media_id" required><option value="">Choose an Image</option><?php foreach(wc_cart_query($conn,"SELECT id,original_name FROM wc_media WHERE profile='product' ORDER BY id DESC")->fetchAll(PDO::FETCH_ASSOC) as $media): ?><option value="<?=(int)$media['id']?>"><?=wc_e($media['original_name'])?> (#<?=(int)$media['id']?>)</option><?php endforeach; ?></select></label><button class="btn btn-outline-secondary">Add Library Image</button></form></details>
+<?php endif; ?></div></section></div></div></div>
+<script src="/assets/vendor/tinymce/8.11.0/tinymce.min.js" defer></script>
+<script src="/js/product-editor.js?v=3" defer></script>

@@ -1,0 +1,10 @@
+.basket-option-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.basket-option-grid>*{min-width:0;overflow-wrap:anywhere}
+.basket-option-grid .form-select{font-size:13px;padding-left:8px}
+.basket-message{white-space:pre-wrap;float:none}
+.basket-edit-dialog{position:fixed;inset:0;margin:auto;width:min(850px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid #dfd8dd;border-radius:10px;color:#35323a;background:white;box-shadow:0 16px 64px #0004}
+.basket-edit-dialog::backdrop{background:#17202b80}
+.basket-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #e7e1e5}
+.basket-edit-body{padding:20px;overflow-y:auto;max-height:calc(100dvh - 110px)}
+.basket-edit-dialog label{max-width:100%}
+@media(max-width:575.98px){.basket-option-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.basket-edit-body{padding:14px}}

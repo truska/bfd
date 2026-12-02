@@ -1,0 +1,503 @@
+/* 
+
+  ##Device = Desktops
+
+  ##Screen = 1281px to higher resolution desktops
+
+*/
+
+
+
+@media (min-width: 1281px) {
+
+}
+
+
+
+/* 
+
+  ##Device = Laptops, Desktops
+
+  ##Screen = B/w 1025px to 1280px
+
+*/
+
+
+
+@media (min-width: 1025px) and (max-width: 1280px) {
+
+	.slider_sec p {
+		padding-left:10px;
+		padding-right:10px;
+	}
+}
+
+
+
+/* 
+
+  ##Device = Tablets, Ipads (portrait)
+
+  ##Screen = B/w 768px to 1024px
+
+*/
+
+
+
+@media (min-width: 768px) and (max-width: 1024px) {
+
+	 /*body{
+	  background: #000;
+	 }*/
+
+	.latest_product_sec .card , .quickbuy .card{
+		width: 100% !important;
+	}
+	.slider_sec p {
+		padding-left:10px;
+		padding-right:10px;
+	}
+
+	  .headerlogosec ul li a {
+		display: block;
+		padding: 1.3em 0.2em;
+		text-decoration: none;
+		font-size: 0.9em;
+	}
+
+	.navbar{
+		  justify-content: center;
+	}
+
+	.special_days p {
+		color: #fff;
+		font-size: 1.3em;
+		padding: 0.6em 0em;
+	}
+
+}
+
+
+
+/* 
+
+  ##Device = Tablets, Ipads (landscape)
+
+  ##Screen = B/w 768px to 1024px
+
+*/
+
+
+
+@media (min-width: 768px) and (max-width: 1024px)  {
+	.slider_sec h5 {
+		font-size:3em;
+	}
+	.slider_sec p {
+		padding-left:10px;
+		padding-right:10px;
+	}
+
+}
+
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+
+}
+
+@media (max-width: 768px) {
+		.pagetopbannerbg{
+			height:500px;
+		}
+
+	  .headercontact {
+			text-align:center;
+		}
+
+		.headershop {
+			text-align:center;
+		}
+}
+
+	/* 
+
+	  ##Device = Low Resolution Tablets, Mobiles (Landscape)
+
+	  ##Screen = B/w 481px to 767px
+
+	*/
+
+
+@media (min-width: 481px) and (max-width: 767px) {
+
+	/*  
+	body{
+		background: blue;
+	  }*/
+
+	  .special_days p {
+		  color: #fff;
+		  font-size: 1.3em;
+		  padding: 0.6em 0em;
+	  }
+
+	  .offset-1 {
+		  margin-left: 0;
+	  }
+
+	  .special_days h3 {
+		font-size: 3em;
+		font-family: 'Allura', cursive;
+		color: #fff;
+	}
+
+	.special_days {
+		padding: 4em 0;
+	}
+
+	.quickbuy .card{
+	  width: 100% !important;
+	  margin: 1em 0;
+	}
+
+	.quickbuy h3 {
+		padding-bottom: 0.3em;
+		font-size: 2em;
+		text-align: center;
+	}
+
+	.quickbuy {
+		width: 100%;
+		padding: 0em 0;
+		padding-bottom: 2em;
+	}
+
+	.w-100 {
+		width: 100%!important;
+		height: 500px;
+		object-fit: cover;
+		object-position: center;
+	}
+
+	.topbar {
+		padding-bottom:10px;
+	}
+
+	.topbar li a {
+		display: block;
+		padding: 5px 10px; 
+		text-decoration: none;
+		font-size: 0.9em;
+	}
+
+	.headerlogosec .site-form-group {
+		margin: 0.6em 0;
+		width: 100%;
+		max-width: 100%;
+		display: none;
+	}
+
+	 .slider_sec {
+		margin-top: 0em;
+		position: absolute;
+		top: 0;
+	}
+
+
+	.headerlogosec ul {
+		text-align: center;
+	}
+
+	.slider_sec h5 {
+		font-family: 'Allura', cursive;
+		font-size: 2em;
+	}
+
+
+
+	.slider_sec p {
+		padding: 0em 0em;
+		font-size: 1em;
+	}
+
+
+
+	.slider_sec .carousel-caption {
+		position: absolute;
+		top: 56%;
+		bottom: 50%;
+	}
+
+	.content_sec {
+		margin-top: 20em;
+	}
+
+	.giftidea .img-fluid {
+		max-width: 100%;
+		height: 85px;
+	}
+
+	.card_info h3 {
+		padding-top: 1em;
+	}
+
+	.giftidea {
+		padding: 1em 0;
+	}
+
+
+	.aboutcontent p {
+		font-size: 1.2em;
+		padding: 1em 0;
+		margin: 0;
+	}
+
+	.quickbuy p {
+		padding-top: 1em;
+		text-align: center;
+		font-size: 1.2em;
+	}
+
+	.latest_product_sec {
+	  margin-top:200px;
+	}
+
+	.latest_product_sec .card{
+	  width:100% !important;
+	}
+
+}
+
+
+
+/* 
+
+  ##Device = Most of the Smartphones Mobiles (Portrait)
+
+  ##Screen = B/w 320px to 479px
+
+*/
+
+
+
+@media (min-width: 320px) and (max-width: 480px) {
+
+  
+
+  .special_days p {
+
+      color: #fff;
+
+      font-size: 1.3em;
+
+      padding: 0.6em 0em;
+
+  }
+
+
+
+  .offset-1 {
+
+      margin-left: 0;
+
+  }
+
+
+
+  .special_days h3 {
+
+    font-size: 3em;
+
+    font-family: 'Allura', cursive;
+
+    color: #fff;
+
+}
+
+
+
+.special_days {
+
+    padding: 4em 0;
+
+}
+
+
+
+.quickbuy .card{
+
+  width: 100% !important;
+
+  margin: 1em 0;
+
+}
+
+
+
+.quickbuy h3 {
+
+    padding-bottom: 0.3em;
+
+    font-size: 2em;
+
+    text-align: center;
+
+}
+
+
+
+.quickbuy {
+
+    width: 100%;
+
+    padding: 0em 0;
+
+    padding-bottom: 2em;
+
+}
+
+
+
+.w-100 {
+
+    width: 100%!important;
+
+    height: 692px;
+
+    object-fit: cover;
+
+    object-position: center;
+
+}
+
+
+
+.topbar li a {
+
+    display: block;
+
+    padding: 0.9em 0.1em;
+
+    text-decoration: none;
+
+    font-size: 0.9em;
+
+}
+
+
+
+.headerlogosec .site-form-group {
+
+    margin: 0.6em 0;
+
+    width: 100%;
+
+    max-width: 100%;
+
+    display: none;
+
+}
+
+
+
+.slider_sec {
+
+    margin-top: 0;
+
+    position: absolute;
+
+    top: 0;
+
+}
+
+
+
+.headerlogosec ul {
+
+    text-align: center;
+
+}
+
+
+
+.slider_sec h5 {
+
+    font-family: 'Allura', cursive;
+
+    font-size: 2em;
+
+}
+
+
+
+.slider_sec p {
+
+    padding: 0em 0em;
+
+    font-size: 1em;
+
+}
+
+
+
+.slider_sec .carousel-caption {
+
+    position: absolute;
+
+    top: 56%;
+
+    bottom: 50%;
+
+}
+
+
+
+.content_sec {
+
+    margin-top: 20em;
+
+}
+
+
+
+.giftidea .img-fluid {
+
+    max-width: 100%;
+
+    height: 85px;
+
+}
+
+
+
+.card_info h3 {
+
+    padding-top: 1em;
+
+}
+
+
+
+.giftidea {
+
+    padding: 1em 0;
+
+}
+
+.aboutcontent p {
+    font-size: 1.2em;
+    padding: 1em 0;
+    margin: 0;
+}
+
+.quickbuy p {
+    padding-top: 1em;
+    text-align: center;
+    font-size: 1.2em;
+}
+
+.latest_product_sec .card{
+  width: 100% !important;
+}
+
+
+}

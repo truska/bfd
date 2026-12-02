@@ -1,0 +1,14 @@
+.address-dialog{position:fixed;inset:0;margin:auto;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 40px);padding:0;border:1px solid #dfd8dd;border-radius:10px;color:#35323a;background:#fff;box-shadow:0 16px 64px #0004}
+.address-dialog::backdrop{background:#17202b80}
+.address-dialog-header,.address-dialog-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
+.address-dialog-header{border-bottom:1px solid #e7e1e5}.address-dialog-footer{border-top:1px solid #e7e1e5;justify-content:flex-end}
+.address-dialog-body{padding:18px 20px;overflow-y:auto;max-height:calc(100dvh - 200px)}
+.address-dialog fieldset{margin:0}.address-dialog legend{display:none}
+[data-manual-summary-text]{overflow-wrap:anywhere}
+
+.address-dialog .address-dialog-header h3{font-family:Arial,sans-serif;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:0}
+
+.address-summary-row{grid-column:1 / -1;min-width:0;margin-bottom:8px}
+.address-summary-row:not([hidden]){display:flex;align-items:center;gap:12px}
+.address-summary-row [data-manual-summary-text]{flex:1;min-width:0;margin:0;float:none;line-height:1.5}
+.address-summary-row [data-edit-manual]{flex:0 0 auto;white-space:nowrap}

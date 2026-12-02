@@ -1,0 +1,38 @@
+# Local agent/editor state
+/.agents/
+/_workspace/
+*.code-workspace
+/.idea/
+/.vscode/
+
+# Uploaded media are transferred separately. Preserve protection rules in Git.
+/filestore/**
+!/filestore/**/
+!/filestore/**/.htaccess
+/media/**
+!/media/**/
+!/media/**/.htaccess
+
+# Local configuration, dumps, credentials and runtime artifacts
+.env
+.env.*
+!.env.example
+*.sql
+*.sql.gz
+*.log
+*.key
+*.pem
+*.p12
+*.bak
+*.swp
+.DS_Store
+
+# Historical deployment copies / diagnostics; active .htaccess stays tracked.
+/.htaccess-tvs1
+/check.php
+/truska.php
+/test.html
+/truska.html
+
+# Retired CMS retained locally for reference only; never commit.
+/truskacms/

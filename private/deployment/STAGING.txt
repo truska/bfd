@@ -1,0 +1,128 @@
+BFD staging preparation — 2nd Dec 2026
+=====================================
+Status: preparation only. Nothing deployed, committed, pushed or copied.
+Live public URL: https://www.belfastflowerdelivery.com/
+User confirms the final live cutover will be a DNS change. Prepare and verify
+the destination, TLS certificate, host configuration and live environment before
+that change. This does not authorize deployment or DNS changes in this session.
+Staging URL, destination document root and access-control mechanism are pending.
+
+Git boundary
+------------
+The existing web/.git has no commits. private/ is outside that repository.
+Do not use git add .: first review a file inventory and scan candidate contents
+for credentials, personal data and backups without printing matched values.
+Choose a release repository containing BOTH web/ and an explicit allowlist of
+private application sources. Do not move/reinitialize the existing repository
+or change remotes until this layout is agreed. Never commit a private/ tree wholesale.
+Private source candidates: cart.php, database-functions.php, database.php,
+date-time.php, branding.php, catalogue/ source, commerce/ source and mail/ source
+(including the development routing policy). Review vendor licenses/manifests.
+Private configuration, credentials and generated state are separate transfers:
+dbcon.php, site.php, ideal-post-code, commerce/config.php, receipt-link.key,
+SMTP configuration, backups, SQL dumps, JSON reports and metadata backups.
+Review database.php and mail configuration dependencies before final allowlisting.
+Media: transfer filestore/ and media/ separately, preserving original protection
+files and legacy aliases. Do not delete shared images or regenerate on every deploy.
+The web .gitignore is a guardrail, not a release manifest or a secret scan.
+
+Destination setup
+-----------------
+1. Create a separate staging database, runtime DB user and migration DB user.
+   Runtime credentials must lack DDL/admin grants; migrations use separate credentials.
+   Explicit UTC DB sessions remain required. Back up and rehearse restore first.
+2. Restrict HTTP access before any historical records are restored. Choose an
+   anonymised copy or keep server-level access control for all staging routes.
+   Noindex is supplementary. Ensure Stripe webhook access is deliberately handled
+   if browser access control would block Stripe; signatures are still mandatory.
+3. Exclude active CMS sessions, auth tokens, storefront sessions/baskets and runnable
+   mail outbox from the copy. Review actual table schema/dependencies before export;
+   do not truncate or anonymise development data. Disable workers until verification.
+   Copied admin accounts require an explicit access decision and normal login.
+4. Provision private staging config without echoing secrets. Use Stripe test keys,
+   a separate test webhook endpoint/signing secret and a separate receipt-link key.
+   Keep mail routing locked to bfd@truska.com. Set site base URL, Ideal Postcodes
+   Origin/Referer, wallet-domain registration and cron paths for the destination.
+5. Render a staging-specific .htaccess: replace all three dev-host redirects
+   (HTTPS, home, cartv2). Review trusted proxy HTTPS handling. Preserve all access
+   restrictions and verify Apache actually honors them. No dev redirect edits
+   are needed on this development host.
+6. Deploy code read-only to PHP. Grant writes only to required media/runtime paths;
+   keep original images HTTP-denied. Run migration/backfill tasks as deployment
+   user; reports/backups must not require runtime write access to source folders.
+
+Migration dependency order and runner
+------------------------------------------------------
+Execute only on a backed-up isolated destination, with traffic/workers stopped.
+The scripts bootstrap private/dbcon.php, so separate migration credentials must
+be supplied by a deliberate deployment mechanism before execution.
+
+01 commerce/install.php WITHOUT owner email: base wc_* schema and role seeds.
+   Pre-provision commerce/config.php: install otherwise derives a test key from
+   legacy preferences and writes config. Never emit an owner invitation to logs.
+02 commerce/migrate-deliveries.php: delivery JSON, settings, owner permission.
+03 commerce/migrate-financial.php: financial permissions/icons.
+04 commerce/migrate-payment-fees.php: fee fields.
+05 commerce/migrate-admin-auth.php: session_version, sessions and auth tokens.
+06 catalogue/migrate.php: product/gallery fields, media tables/profiles/permissions.
+07 catalogue/migrate-images.php: explicit media import AFTER media copy, if needed.
+   It writes files/associations/report and now exits nonzero for missing/errors.
+   Inspect image-migration-report.json; missing/errors must both be empty.
+08 catalogue/migrate-gallery-details.php: caption backfill, fixed product profile,
+   cover synchronization. This changes data and profile settings, not just schema.
+09 catalogue/backfill-gallery-metadata.php: blank-only metadata defaults, backup
+   and audit. Preserve nonblank custom values.
+
+regenerate-product-images.php is a separate deliberate media operation, not an
+ordinary migration. Preserve existing files; never archive/delete as part of deploy.
+
+Implemented: private/deployment/migrate.php provides versioned completion tracking,
+checksums, exclusive DB locking and explicit plan/status/apply modes. It blocks
+incomplete migrations from automatic retry. See MIGRATIONS.txt for commands and
+test limits. Media imports are separate and now fail on missing sources/errors. Run each legacy script in its own PHP process: several use require
+rather than require_once and cannot safely be included together. MySQL DDL is not
+transactional; record completion only after successful validation, stop on failure,
+and reconcile partial changes before retry. Rehearse first apply and second no-op
+on a disposable clone; do not mark all migrations applied based on today's schema.
+Verified icons has a unique code index, so the financial INSERT IGNORE does not
+duplicate existing icon codes. Existing roles must also exist before upgrades.
+
+Verification and release gate
+-----------------------------
+Run relevant CLI tests on the isolated clone (temporary tables, no real emails):
+admin-auth, commerce, catalogue, recommendations, multi-delivery, elements-checkout,
+payment-fees, receipt-email, receipt-resend, mail, checkout-addresses, contact-mail,
+date-time. Check PHP/extensions/upload limits, WebP/EXIF and original-image denial.
+Verify legacy routes/direct partials/diagnostics/repository paths are blocked;
+malformed section IDs return 404; current basket/checkout/receipt flows work;
+unsigned webhooks fail; unauthenticated CMS redirects. Use normal CMS login for
+client checks, never manufacture an owner session. Avoid paid postcode lookups.
+Verify mail lock and Stripe test mode before enabling dedicated staging workers.
+Confirm all redirects/links stay on staging and London date/DST behavior is intact.
+
+Rollback: retain matching DB and media snapshots plus the previous code release.
+Stop traffic/workers before restore; code-only rollback may not undo DDL/backfills.
+Record test results and unresolved findings before asking to deploy/share staging.
+
+Work completed in this preparation session
+------------------------------------------
+- Explicit page/content template allowlists; retired handlers cannot be selected
+  merely through database layout names. Product buy form is fixed to the current
+  implementation rather than a preference-selected PHP filename.
+- Retired image diagnostic, sitemap writer, change-email/password and mailing-list
+  routes disabled in the controller; direct HTTP boundaries expanded too.
+- Public debug footer removed. Unused Magento app/asset combiner and editor _notes
+  metadata blocked. PHP path-info variations of private partials/diagnostics denied.
+- Plain metadata/headings/product listing text escaped; product-section lookup and
+  collection product queries parameterized. Rich content remains intentional HTML.
+- CLI migration runner, mail-schema migration, read-only preflight, redirect renderer
+  and explicit candidate release inventory implemented. No Git commit/push/deploy.
+- Candidate inventory excludes credentials, DB data, uploads, old CMS/vendors and
+  retired handlers. The bundled Stripe README test-key example has been replaced by a placeholder;
+  no scanner exception is used. This check is not a complete secret/dependency audit.
+- Credential rotation required: a private database credential was exposed in local
+  tool output during inspection. Do not reuse it for staging. Its current consumer
+  and any other users must be inventoried before coordinated development rotation.
+- Source permission tightening, destination DB least privilege, protected staging
+  data copy, full migration rehearsal and authenticated CMS checks remain release
+  gates. This development host's ownership/DB grants have not been changed.

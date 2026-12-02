@@ -1,0 +1,67 @@
+BFD migration operations — 2nd Dec 2026
+=======================================
+Use PHP 8.4 explicitly. On this host plain php is PHP 8.2.
+All commands are relative to the deployment root containing private/ and web/.
+
+Inventory and plan (no DB connection/writes):
+  php8.4 private/deployment/release-inventory.php > /private/output/release-inventory.json
+  php8.4 private/deployment/migrate.php --plan
+
+Read-only environment check (optional read-only database checks):
+  php8.4 private/deployment/preflight.php
+  php8.4 private/deployment/preflight.php --database
+
+Provision a private PHP migration DB config returning host/name/user/pass/charset.
+Keep it outside web/, permission 0600/0640, under deployment-user control. Use
+separate migration credentials; never pass a password as a process argument.
+Pre-provision environment commerce/config.php and other private configuration.
+Take matching database/media backups and stop traffic/workers before applying.
+
+Inspect destination ledger (read-only):
+  php8.4 private/deployment/migrate.php --status --database-config=/private/path/migration-database.php
+Apply on an isolated destination only:
+  php8.4 private/deployment/migrate.php --apply --database-config=/private/path/migration-database.php
+Repeat apply skips completed IDs. The runner does NOT baseline an existing DB
+merely because tables exist. Its additive scripts still run once for that DB.
+
+The runner uses a connection-held MySQL advisory lock; writes a running marker
+BEFORE each child; records completion after child success; stops on errors,
+unknown applied IDs, checksum drift or any incomplete marker. No automatic retry
+or mark-complete command is supplied. MySQL DDL may partially commit. Inspect
+schema/data privately and reconcile a failed migration with the matching release
+before deliberately repairing its ledger. Do not simply delete a running marker.
+Applied source scripts and listed dependencies are immutable; append a new ID
+for future changes. Keep source read-only throughout migration execution.
+Legacy script output is suppressed because it may contain sensitive values.
+PHP child errors go to a newly created mode-0600 temporary log. On failure the
+runner reports its path, never its contents. Logs are removed after success;
+retain failed logs privately for diagnosis and remove them after reconciliation.
+Child stderr is not exposed in operator output.
+
+Media is a separate explicit operation after catalogue schema setup and media copy:
+  php8.4 private/catalogue/migrate-images.php
+The importer now exits nonzero for missing sources/errors or an unwritable report.
+Review private/catalogue/image-migration-report.json. Backfill blank metadata again
+only if the import added associations:
+  php8.4 private/catalogue/backfill-gallery-metadata.php
+Do not regenerate, archive or remove existing shared files on normal deployments.
+A gallery-details migration updates product profile defaults and cover pointers;
+it does not rewrite existing derivative files.
+
+Render redirects for REVIEW, then inspect before installing on destination:
+  php8.4 private/deployment/render-htaccess.php https://staging.example.com > /private/output/staging.htaccess
+This preserves protections and replaces exactly three dev-host redirects. It
+never overwrites this development site's .htaccess. Keep noindex/mail/test locks
+through staging. Live activation is a separate reviewed configuration step before
+DNS cutover to https://www.belfastflowerdelivery.com/.
+
+Verification completed locally:
+- Plan does not connect to the DB; release inventory prints paths/hashes only.
+- Ledger tests use connection-local temporary tables: first apply, no-op repeat,
+  checksum drift, unknown IDs, interrupted migration, stop-on-failure behavior
+  and cross-connection advisory-lock exclusion/release.
+- Actual migration execution against a disposable database is NOT rehearsed:
+  current DB credentials cannot create one. Do this on the destination clone with
+  both first apply and second no-op before enabling traffic. Do not use the current
+  development database as a rehearsal target.
+- Full staging access control/TLS/runtime permissions cannot be proven locally.

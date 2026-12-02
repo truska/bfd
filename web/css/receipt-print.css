@@ -1,0 +1,9 @@
+@media print{
+ .receipt-print-button,body>header,body>footer,.development-site-banner,.development-site-spacer,main>.alert{display:none!important}
+ body,main{background:#fff!important;color:#000!important}
+ main.container{max-width:none;padding:0!important}
+ .card{box-shadow:none!important;break-inside:avoid}
+ [data-receipt-billing]{width:38%}
+ [data-receipt-deliveries]{width:62%}
+ .basket-option-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
