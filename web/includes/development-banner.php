@@ -1,13 +1,23 @@
 <?php
-// This server's private configuration controls the notice; never trust a request hostname.
+// Hostnames select display notices only; payment/mail/security configuration stays private.
 $bannerSite = require dirname(__DIR__, 2).'/private/site.php';
 
-$bannerAppearance = match ($bannerSite['environment'] ?? '') {
+$bannerEnvironment = $bannerSite['environment'] ?? '';
+$bannerHost = $_SERVER['HTTP_HOST'] ?? '';
+if (is_string($bannerHost) && preg_match('/\A([a-z0-9.-]+)(?::[0-9]{1,5})?\z/iD', $bannerHost, $bannerHostParts)) {
+    $bannerEnvironment = match (strtolower(rtrim($bannerHostParts[1], '.'))) {
+        'dev-bfd.witecanvas.com' => 'development',
+        'bfd.witecanvas.com' => 'staging',
+        'www.belfastflowerdelivery.com', 'belfastflowerdelivery.com' => 'production',
+        default => $bannerEnvironment,
+    };
+}
+$bannerAppearance = match ($bannerEnvironment) {
     'development' => ['DEVELOPMENT SITE', '#d00000', '#ffffff'],
     'staging' => ['STAGING SITE', '#facc15', '#1f2937'],
     default => null, // Live/production has no banner or layout offsets.
 };
-unset($bannerSite);
+unset($bannerSite, $bannerHost, $bannerHostParts, $bannerEnvironment);
 if ($bannerAppearance === null) return;
 ?>
 <style>

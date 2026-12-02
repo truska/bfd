@@ -132,3 +132,10 @@ and environment=staging on staging. Development displays a red DEVELOPMENT SITE
 banner; staging displays a yellow STAGING SITE banner. Set environment=production
 on live to remove the banner and its layout offsets. See private/site.example.php. VS Code colours are
 server/user settings outside Git and are unrelated to website output.
+
+Website notice hostname selection (display only): dev-bfd.witecanvas.com shows red;
+bfd.witecanvas.com shows yellow; belfastflowerdelivery.com and its www hostname
+show no banner. Ports/case are normalized and only exact hostnames match. Unknown
+hosts use private/site.php environment as fallback. This does not switch Stripe,
+mail policy, access controls, base_url or .htaccess redirects. Those need deliberate
+live preparation before DNS cutover; staging URL visits remain yellow afterwards.
