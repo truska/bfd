@@ -47,7 +47,7 @@ function wc_cms_start(string $title, bool $authenticated): void {
     echo '</div></header><aside class="cms-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="cms-sidebar" aria-labelledby="cms-nav-title"><div class="offcanvas-header"><h2 class="offcanvas-title h6" id="cms-nav-title">Navigation</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#cms-sidebar" aria-label="Close navigation"></button></div><div class="cms-sidebar-body"><div class="cms-sidebar-caption">Workspace</div><div class="cms-workspace-name">Flowers by Reids</div><nav aria-label="CMS navigation">';
     if($user){
         $dashboardActive=$path==='index.php';
-        echo '<a class="cms-nav-link'.($dashboardActive?' active':'').'" href="/wccms/" title="Dashboard"'.($dashboardActive?' aria-current="page"':'').'>'.wc_cms_icon(14).'<span>Dashboard</span></a>';
+        echo '<a class="cms-nav-link'.($dashboardActive?' active':'').'" href="/wccms/" title="Admin Home — Dashboard" aria-label="Admin Home — Dashboard"'.($dashboardActive?' aria-current="page"':'').'>'.wc_cms_icon(14).'<span>Admin Home</span></a>';
     }
     if ($user && wc_admin_can($conn,(int)$user['id'],'orders.view')) {
         echo '<div class="cms-nav-section">Manage</div>';
