@@ -144,6 +144,7 @@
 !/private/catalogue/recommendations.php
 !/private/catalogue/regenerate-product-images.php
 !/private/commerce/ADMIN-AUTH.md
+!/private/commerce/LOGS.md
 !/private/commerce/admin-email-auth.php
 !/private/commerce/auth.php
 !/private/commerce/bootstrap.php
@@ -155,6 +156,7 @@
 !/private/commerce/dependencies.json
 !/private/commerce/ideal-postcodes.php
 !/private/commerce/install.php
+!/private/commerce/logs.php
 !/private/commerce/migrate-admin-auth.php
 !/private/commerce/migrate-deliveries.php
 !/private/commerce/migrate-financial.php
@@ -1466,6 +1468,8 @@
 !/web/includes/cart-delivery-item.php
 !/web/includes/checkout-buyer.php
 !/web/includes/checkout-details.php
+!/web/includes/cms-logs-table.php
+!/web/includes/cms-logs.php
 !/web/includes/cms-product-editor.php
 !/web/includes/contact-form.php
 !/web/includes/contacthandler.php
@@ -1524,6 +1528,7 @@
 !/web/tests/cart-service.php
 !/web/tests/catalogue.php
 !/web/tests/checkout-addresses.php
+!/web/tests/cms-logs.php
 !/web/tests/commerce.php
 !/web/tests/contact-mail.php
 !/web/tests/date-time.php
@@ -1541,7 +1546,9 @@
 !/web/tests/storefront-escaping.php
 !/web/tests/storefront-policy.php
 !/web/wccms/.user.ini
+!/web/wccms/action-log.php
 !/web/wccms/email-auth.php
+!/web/wccms/email-log.php
 !/web/wccms/financial-stripe.php
 !/web/wccms/image-profiles.php
 !/web/wccms/index.php

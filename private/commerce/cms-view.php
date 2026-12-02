@@ -46,11 +46,11 @@ function wc_cms_start(string $title, bool $authenticated): void {
     echo '</div></header><aside class="cms-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="cms-sidebar" aria-labelledby="cms-nav-title"><div class="offcanvas-header"><h2 class="offcanvas-title h6" id="cms-nav-title">Navigation</h2><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#cms-sidebar" aria-label="Close navigation"></button></div><div class="cms-sidebar-body"><div class="cms-sidebar-caption">Workspace</div><div class="cms-workspace-name">Flowers by Reids</div><nav aria-label="CMS navigation">';
     if ($user && wc_admin_can($conn,(int)$user['id'],'orders.view')) {
         echo '<div class="cms-nav-section">Manage</div>';
-        $orderItems = [['icon' => 3, 'label' => 'Order Management', 'url' => '/wccms/', 'active' => !$refundView&&!in_array($path,['settings-delivery.php','financial-stripe.php','products.php','product.php','media.php','image-profiles.php'],true)]];
+        $orderItems = [['icon' => 3, 'label' => 'Order Management', 'url' => '/wccms/', 'active' => !$refundView&&!in_array($path,['settings-delivery.php','financial-stripe.php','products.php','product.php','media.php','image-profiles.php','action-log.php','email-log.php'],true)]];
         if (wc_admin_can($conn, (int)$user['id'], 'orders.refund')) {
             $orderItems[] = ['icon' => 11, 'label' => 'Refunds', 'url' => '/wccms/?view=refunds', 'active' => $refundView];
         }
-        wc_cms_menu_group('Orders', 39, $orderItems, !in_array($path,['settings-delivery.php','financial-stripe.php','products.php','product.php','media.php','image-profiles.php'],true));
+        wc_cms_menu_group('Orders', 39, $orderItems, !in_array($path,['settings-delivery.php','financial-stripe.php','products.php','product.php','media.php','image-profiles.php','action-log.php','email-log.php'],true));
         wc_cms_menu_group('General Content', 27, [
             ['icon' => 23, 'label' => 'Pages'],
             ['icon' => 27, 'label' => 'Page Content'],
@@ -76,6 +76,12 @@ function wc_cms_start(string $title, bool $authenticated): void {
     if($user&&wc_admin_can($conn,(int)$user['id'],'settings.manage'))$settingsItems[]=['icon'=>39,'label'=>'Delivery','url'=>'/wccms/settings-delivery.php','active'=>$path==='settings-delivery.php'];
     if($user&&wc_admin_can($conn,(int)$user['id'],'products.manage'))$settingsItems[]=['icon'=>16,'label'=>'Image Profiles','url'=>'/wccms/image-profiles.php','active'=>$path==='image-profiles.php'];
     if($settingsItems)wc_cms_menu_group('Settings',16,$settingsItems,in_array($path,['settings-delivery.php','image-profiles.php'],true));
+    if($user&&wc_admin_can($conn,(int)$user['id'],'settings.manage')){
+        wc_cms_menu_group('Logs',3,[
+            ['icon'=>3,'label'=>'Action Log','url'=>'/wccms/action-log.php','active'=>$path==='action-log.php'],
+            ['icon'=>12,'label'=>'Email Log','url'=>'/wccms/email-log.php','active'=>$path==='email-log.php'],
+        ],in_array($path,['action-log.php','email-log.php'],true));
+    }
     echo '<div class="cms-nav-section">Website</div><a class="cms-nav-link" href="'.wc_e(wc_url('/flowers-by-reids')).'" target="_blank" rel="noopener" title="View Website">'.wc_cms_icon(14).'<span>View Website</span><span class="cms-external" aria-hidden="true">↗</span></a></nav><div class="cms-sidebar-footer">'.($user ? '<div class="cms-mobile-user d-lg-none">'.wc_e($user['email']).'<br><span>'.wc_e(ucfirst($user['role_code'])).'</span></div>' : '').wc_brand_html().'<br><span>Development workspace</span></div></div></aside><div class="cms-workspace"><main class="cms-main" id="cms-main" tabindex="-1"><div class="cms-page-heading"><div><div class="cms-breadcrumb">'.wc_brand_html().' / '.($user?'Commerce':'Account').'</div><h1>'.wc_brand_text_html(wc_e($title)).'</h1></div></div>';
     if (isset($_SESSION['wc_flash'])) {
         [$message,$type]=$_SESSION['wc_flash'];unset($_SESSION['wc_flash']);

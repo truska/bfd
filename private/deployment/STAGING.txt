@@ -139,3 +139,8 @@ show no banner. Ports/case are normalized and only exact hostnames match. Unknow
 hosts use private/site.php environment as fallback. This does not switch Stripe,
 mail policy, access controls, base_url or .htaccess redirects. Those need deliberate
 live preparation before DNS cutover; staging URL visits remain yellow afterwards.
+
+CMS Logs: Action Log (existing audit-event foundation) and Email Log (sent/default,
+queued/failed filters) are available to settings.manage accounts. Read-only views,
+no schema migration required. Email bodies/tokens/attachments are not exposed.
+See private/commerce/LOGS.md and run php8.4 web/tests/cms-logs.php on staging.

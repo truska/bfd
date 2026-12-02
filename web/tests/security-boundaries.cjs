@@ -9,7 +9,7 @@ const {request}=require('playwright');
    ['/truskacms/',403],['/stripe_v7.39/',403],['/jstiny/',403],['/.git/config',403],
    ['/app/code/core/Zend/Form/Decorator/Form.php',403],['/js/index.php',403],
    ['/includes/_notes/dwsync.xml',403],['/includes/content-cart.php',403],
-   ['/includes/content-cart.php/extra',403],['/includes/content-receipt.php',403],
+   ['/includes/cms-logs.php',403],['/includes/cms-logs-table.php',403],['/includes/content-cart.php/extra',403],['/includes/content-receipt.php',403],
    ['/includes/ajaxpostcodecheck.php/extra',403],['/check.php',403],['/check.php/extra',403],['/truska.php',403],
    ['/filestore/images/products/original/',403],
   ];
@@ -27,8 +27,10 @@ const {request}=require('playwright');
   if(oldCart.status()!==303||!oldCart.headers().location.endsWith('/cart'))throw Error('Legacy cart redirect failed');
   const webhook=await api.post('/stripe-webhook.php',{data:{id:'invalid-boundary-probe'}});
   if(webhook.status()!==400)throw Error('Unsigned webhook accepted');
-  const cms=await api.get('/wccms/products.php',{maxRedirects:0});
-  if(cms.status()!==303||!cms.headers().location.endsWith('/wccms/login.php'))throw Error('CMS login boundary failed');
+  for(const path of ['/wccms/products.php','/wccms/action-log.php','/wccms/email-log.php']){
+   const cms=await api.get(path,{maxRedirects:0});
+   if(cms.status()!==303||!cms.headers().location.endsWith('/wccms/login.php'))throw Error('CMS login boundary failed: '+path);
+  }
   for(const path of ['/flowers-by-reids','/wedding-flowers','/funeral-flowers','/contact-flowers-by-reids','/cart']){
    const r=await api.get(path);if(r.status()!==200)throw Error('Current page failed: '+path+' '+r.status());
   }
