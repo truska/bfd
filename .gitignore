@@ -1358,6 +1358,7 @@
 !/private/mail/vendor/phpmailer/src/PHPMailer.php
 !/private/mail/vendor/phpmailer/src/SMTP.php
 !/private/mail/worker.php
+!/private/site.example.php
 !/private/storefront-policy.php
 !/web/.gitignore
 !/web/.htaccess
@@ -1527,6 +1528,7 @@
 !/web/tests/contact-mail.php
 !/web/tests/date-time.php
 !/web/tests/deployment-migrations.php
+!/web/tests/development-banner.php
 !/web/tests/elements-checkout.php
 !/web/tests/mail.php
 !/web/tests/multi-delivery.php

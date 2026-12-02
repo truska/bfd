@@ -126,3 +126,8 @@ Work completed in this preparation session
 - Source permission tightening, destination DB least privilege, protected staging
   data copy, full migration rehearsal and authenticated CMS checks remain release
   gates. This development host's ownership/DB grants have not been changed.
+
+Environment display: private/site.php must set environment=development on dev
+and environment=staging on staging. Only development displays the website red
+DEVELOPMENT SITE banner. See private/site.example.php. VS Code colours are
+server/user settings outside Git and are unrelated to website output.
