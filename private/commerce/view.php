@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . "/cms-view.php";
-function wc_page_start(string $title,bool $admin=false): void {
+function wc_page_start(string $title,bool $admin=false,?string $headingDetail=null): void {
     header('Cache-Control: no-store');header('Referrer-Policy: no-referrer');header('X-Content-Type-Options: nosniff');header('X-Frame-Options: DENY');
     $stripePage = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'checkout.php';
     $policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'";
@@ -8,7 +8,7 @@ function wc_page_start(string $title,bool $admin=false): void {
         $policy .= " https://js.stripe.com https://*.js.stripe.com; connect-src 'self' https://api.stripe.com https://checkout.stripe.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://checkout.stripe.com; img-src 'self' data: https://*.stripe.com";
     } else { $policy .= "; img-src 'self' data:"; }
     header("Content-Security-Policy: ".$policy."; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
-    if (str_starts_with($_SERVER['SCRIPT_NAME'] ?? '', '/wccms/')) { wc_cms_start($title, $admin); return; }
+    if (str_starts_with($_SERVER['SCRIPT_NAME'] ?? '', '/wccms/')) { wc_cms_start($title, $admin, $headingDetail); return; }
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.wc_e($title).' | Flowers by Reids</title><link rel="stylesheet" href="/assets/vendor/bootstrap/5.3.9/bootstrap.min.css"><link rel="stylesheet" href="/css/commerce.css"><script src="/js/postcode-format.js?v=1" defer></script></head><body>';
     require_once dirname(__DIR__, 2) . '/web/includes/development-banner.php';
     echo '<header class="border-bottom bg-white"><div class="container py-3 d-flex justify-content-between align-items-center"><a class="brand" href="'.wc_e(wc_url('/flowers-by-reids')).'">Flowers <span>by Reids</span></a><nav class="d-flex gap-3">';

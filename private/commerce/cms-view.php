@@ -27,14 +27,14 @@ function wc_cms_menu_group(string $label, int $iconId, array $items, bool $open 
     }
     echo '</div></details>';
 }
-function wc_cms_start(string $title, bool $authenticated): void {
+function wc_cms_start(string $title, bool $authenticated, ?string $headingDetail = null): void {
     global $conn;
     $GLOBALS['wc_cms_layout'] = true;
     $user = $authenticated ? wc_admin_user($conn) : null;
     $path = basename($_SERVER['SCRIPT_NAME'] ?? '');
     $refundView = in_array($path, ['refund.php','refund-order.php'], true) || ($path==='orders.php'&&($_GET['view'] ?? '') === 'refunds');
     $orderPage = in_array($path,['orders.php','order.php','resend-receipt.php','refund.php','refund-order.php'],true);
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.wc_e($title).' | wITeCanvas</title><link rel="stylesheet" href="/assets/vendor/bootstrap/5.3.9/bootstrap.min.css"><link rel="stylesheet" href="/css/commerce.css"><link rel="stylesheet" href="/assets/vendor/fontawesome/5.0.13/css/all.css"><link rel="stylesheet" href="/css/wccms.css?v=20261202-9"><script src="/js/postcode-format.js?v=1" defer></script></head><body class="cms-page"><a class="visually-hidden-focusable cms-skip" href="#cms-main">Skip to content</a>';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.wc_e($title).' | wITeCanvas</title><link rel="stylesheet" href="/assets/vendor/bootstrap/5.3.9/bootstrap.min.css"><link rel="stylesheet" href="/css/commerce.css"><link rel="stylesheet" href="/assets/vendor/fontawesome/5.0.13/css/all.css"><link rel="stylesheet" href="/css/wccms.css?v=20261203-1"><script src="/js/postcode-format.js?v=1" defer></script></head><body class="cms-page"><a class="visually-hidden-focusable cms-skip" href="#cms-main">Skip to content</a>';
     require_once dirname(__DIR__, 2) . '/web/includes/development-banner.php';
     echo '<header class="cms-topbar"><div class="cms-topbar-brand"><button class="cms-menu-toggle" id="cms-navigation-toggle" type="button" aria-controls="cms-sidebar" aria-expanded="true" aria-label="Collapse navigation" title="Toggle navigation"><i class="fas fa-bars" aria-hidden="true"></i></button><a class="cms-wordmark" href="/wccms/"><img class="cms-mark" src="/filestore/images/logos/wite-canvas-logo-sq-no-tag.webp" width="34" height="34" alt="">'.wc_brand_html().'</a><span class="cms-site-name">Flowers by Reids</span></div><div class="cms-account"><span class="cms-test-badge">Test mode</span>';
     if ($user) {
@@ -87,7 +87,7 @@ function wc_cms_start(string $title, bool $authenticated): void {
             ['icon'=>12,'label'=>'Email Log','url'=>'/wccms/email-log.php','active'=>$path==='email-log.php'],
         ],in_array($path,['action-log.php','email-log.php'],true));
     }
-    echo '<div class="cms-nav-section">Website</div><a class="cms-nav-link" href="'.wc_e(wc_url('/flowers-by-reids')).'" target="_blank" rel="noopener" title="View Website">'.wc_cms_icon(14).'<span>View Website</span><span class="cms-external" aria-hidden="true">↗</span></a></nav><div class="cms-sidebar-footer">'.($user ? '<div class="cms-mobile-user d-lg-none">'.wc_e($user['email']).'<br><span>'.wc_e(ucfirst($user['role_code'])).'</span></div>' : '').wc_brand_html().'<br><span>Development workspace</span></div></div></aside><div class="cms-workspace"><main class="cms-main" id="cms-main" tabindex="-1"><div class="cms-page-heading"><div><div class="cms-breadcrumb">'.wc_brand_html().' / '.($user?'Commerce':'Account').'</div><h1>'.wc_brand_text_html(wc_e($title)).'</h1></div></div>';
+    echo '<div class="cms-nav-section">Website</div><a class="cms-nav-link" href="'.wc_e(wc_url('/flowers-by-reids')).'" target="_blank" rel="noopener" title="View Website">'.wc_cms_icon(14).'<span>View Website</span><span class="cms-external" aria-hidden="true">↗</span></a></nav><div class="cms-sidebar-footer">'.($user ? '<div class="cms-mobile-user d-lg-none">'.wc_e($user['email']).'<br><span>'.wc_e(ucfirst($user['role_code'])).'</span></div>' : '').wc_brand_html().'<br><span>Development workspace</span></div></div></aside><div class="cms-workspace"><main class="cms-main" id="cms-main" tabindex="-1"><div class="cms-page-heading"><div><div class="cms-breadcrumb">'.wc_brand_html().' / '.($user?'Commerce':'Account').'</div><h1'.($headingDetail!==null&&trim($headingDetail)!==''?' class="cms-heading-with-detail"':'').'>'.($headingDetail!==null&&trim($headingDetail)!==''?'<span class="cms-heading-label">'.wc_brand_text_html(wc_e($title)).'</span><span class="cms-heading-detail">'.wc_e($headingDetail).'</span>':wc_brand_text_html(wc_e($title))).'</h1></div></div>';
     if (isset($_SESSION['wc_flash'])) {
         [$message,$type]=$_SESSION['wc_flash'];unset($_SESSION['wc_flash']);
         echo '<div class="alert alert-'.wc_e(in_array($type,['danger','success','info'],true)?$type:'info').'" role="status">'.wc_e($message).'</div>';

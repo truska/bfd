@@ -70,3 +70,7 @@
 
 .wc-brand,.wc-brand span{font-size:inherit;font-variant:normal;text-transform:none;letter-spacing:normal}
 .wc-brand{white-space:nowrap}
+
+.cms-page-heading .cms-heading-with-detail{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25em .75em}
+.cms-heading-with-detail .cms-heading-label{font-weight:400}
+.cms-heading-with-detail .cms-heading-detail{font-weight:600;overflow-wrap:anywhere;min-width:0}

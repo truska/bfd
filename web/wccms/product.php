@@ -31,7 +31,7 @@ $activeTab=(($_SERVER['REQUEST_METHOD']??'GET')==='POST')?(($_POST['action']??'s
 $sections=wc_cart_query($conn,'SELECT id,name FROM sections ORDER BY name')->fetchAll(PDO::FETCH_KEY_PAIR);
 $assigned=$id?wc_cart_query($conn,"SELECT sectionid FROM `product-section` WHERE productid=? AND showonweb='Yes'",[$id])->fetchAll(PDO::FETCH_COLUMN):[];
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'&&($_POST['action']??'save')==='save'&&is_array($_POST['sections']??null))$assigned=array_values(array_filter($_POST['sections'],'is_string'));
-wc_page_start($p?'Edit Product':'Add Product',true);
+wc_page_start($p?'Edit Product':'Add Product',true,$p?(string)$p['name']:null);
 $GLOBALS['wc_product_editor_view']=true;
 require dirname(__DIR__).'/includes/cms-product-editor.php';
 wc_page_end();
