@@ -34,6 +34,7 @@ $tree('web/css',['css','png','gif','jpg','woff','woff2','ttf','eot','svg']);
 $tree('web/js',['js','gif']); // Excludes obsolete index.php combiner.
 $tree('web/tests',['php','cjs']);
 foreach(glob($root.'/web/*.png') as $path)$add('web/'.basename($path));
+$add('web/favicon.ico');
 foreach(['filestore','media'] as $dir){
  foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/web/'.$dir,FilesystemIterator::SKIP_DOTS)) as $file){
   if($file->getFilename()==='.htaccess')$add(substr($file->getPathname(),strlen($root)+1));
