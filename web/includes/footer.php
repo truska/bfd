@@ -8,6 +8,7 @@
 			<div class="col-md-3 col-12">
 
 				<div class="itemfooter">
+					<h3>Quick Links</h3>
 					<!-- Column 1 from menu -->					
 					<?php
 					// Col Menu SQL from menu table

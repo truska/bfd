@@ -16,7 +16,7 @@
 
 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
 
-<link rel="stylesheet" href="<?php echo $baseURL ; ?>/css/custom.css?v=20261202-8">
+<link rel="stylesheet" href="<?php echo $baseURL ; ?>/css/custom.css?v=20261203-1">
 
 <link rel="stylesheet" href="<?php echo $baseURL ; ?>/css/responsive.css" media="all">
 
