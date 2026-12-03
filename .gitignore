@@ -143,6 +143,7 @@
 !/private/catalogue/products.php
 !/private/catalogue/recommendations.php
 !/private/catalogue/regenerate-product-images.php
+!/private/commerce/ACCOUNT-HOLD.md
 !/private/commerce/ADMIN-AUTH.md
 !/private/commerce/LOGS.md
 !/private/commerce/admin-email-auth.php
@@ -1525,6 +1526,8 @@
 !/web/purchase.php
 !/web/stripe-webhook.php
 !/web/tests/admin-auth.php
+!/web/tests/billing-address-fixture.php
+!/web/tests/billing-address.cjs
 !/web/tests/cart-service.php
 !/web/tests/catalogue.php
 !/web/tests/checkout-addresses.php

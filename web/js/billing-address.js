@@ -22,7 +22,16 @@ document.querySelectorAll('[data-compact-billing]').forEach(root=>{
   try{const response=await fetch('/address-lookup.php',{method:'POST',credentials:'same-origin',headers:{Accept:'application/json'},body:new URLSearchParams({postcode:compact,purpose:'billing',csrf_token:form.querySelector('[name=csrf_token]').value}),signal:request.signal});const data=await response.json();if(current!==revision)return;if(!response.ok)throw Error(data.error||'Lookup unavailable. Enter the address manually.');results=data.choices;select.replaceChildren(new Option('Select Billing Address',''));results.forEach((r,i)=>select.add(new Option(r.label,String(i))));select.add(new Option('Enter Address Manually','manual'));select.hidden=false;status.textContent='Select your billing address.';}
   catch(e){if(e.name!=='AbortError'&&current===revision){lastLookup='';status.textContent=e.message;}}
  };
- select.addEventListener('change',()=>{if(!select.value)return;open();if(select.value!=='manual'){const a=results[Number(select.value)].address;for(const [key,value]of Object.entries({billing_address1:a.address1,billing_address2:[a.address2,a.address3].filter(Boolean).join(', '),billing_town:a.town,billing_state:'',billing_country:'GB'}))field(key).value=value||'';}select.value='';});
+ select.addEventListener('change',()=>{
+  const chosen=select.value;if(!chosen)return;select.value='';
+  // Let a mobile native picker dismiss before opening the manual editor.
+  if(chosen==='manual'){select.blur();setTimeout(open,0);return;}
+  const a=results[Number(chosen)]?.address;if(!a)return;
+  // A lookup selection is already a complete address. Apply it directly rather
+  // than switching from the iPhone's native select sheet into another modal.
+  for(const [key,value]of Object.entries({billing_address1:a.address1,billing_address2:[a.address2,a.address3].filter(Boolean).join(', '),billing_town:a.town,billing_state:'',billing_country:'GB',billing_postcode:(a.postcode||postcode.value).trim().toUpperCase()}))field(key).value=value||'';
+  render();status.textContent='Billing address selected. Use Edit to change it.';
+ });
  postcode.addEventListener('input',()=>{clearTimeout(timer);request?.abort();revision++;lastLookup='';select.hidden=true;status.textContent='';timer=setTimeout(()=>lookup(),450);});
  postcode.addEventListener('blur',()=>lookup());root.querySelector('[data-billing-search]').addEventListener('click',()=>lookup(true));
  form.addEventListener('invalid',e=>{if(!reuse.value&&dialog.contains(e.target)&&!dialog.open)open();},true);
