@@ -1529,6 +1529,7 @@
 !/web/purchase.php
 !/web/stripe-webhook.php
 !/web/tests/admin-auth.php
+!/web/tests/admin-pound-payment.php
 !/web/tests/billing-address-fixture.php
 !/web/tests/billing-address.cjs
 !/web/tests/cart-service.php

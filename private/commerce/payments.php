@@ -20,6 +20,8 @@ function wc_cancel_pending(PDO $db,int $cartId): void {
 function wc_start_payment(PDO $db,array $order): array {
     if($order['status']!=='pending'){throw new InvalidArgumentException('This checkout is no longer open. Please return to your basket.');}
     if(wc_config()['stripe_webhook_secret']===''){throw new RuntimeException('Stripe payment notifications are not configured yet.');}
+    $test=wc_order_test_payment($order);
+    if($test&&(!wc_checkout_test_payment_active($db)||(int)$order['total_pence']!==100))throw new InvalidArgumentException('The £1 admin test is no longer enabled. Please return to your basket.');
     if($order['stripe_session_id']){
         $session=wc_stripe()->checkout->sessions->retrieve($order['stripe_session_id']);
         if($session->status==='open'&&$session->ui_mode==='elements'){return ['clientSecret'=>$session->client_secret,'order'=>$order['public_id']];}
@@ -36,7 +38,12 @@ function wc_start_payment(PDO $db,array $order): array {
     if(isset($details['deliveries'])){
         foreach($details['deliveries'] as $index=>$group)if($group['shipping_pence']>0)$lines[]=['price_data'=>['currency'=>$order['currency'],'unit_amount'=>(int)$group['shipping_pence'],'product_data'=>['name'=>'Delivery '.($index+1).' — '.$group['address']['postcode'].' — '.wc_local_date($group['date'],false)]],'quantity'=>1];
     }elseif((int)$order['shipping_pence']>0){$lines[]=['price_data'=>['currency'=>$order['currency'],'unit_amount'=>(int)$order['shipping_pence'],'product_data'=>['name'=>'Delivery']],'quantity'=>1];}
-    $intentData=['metadata'=>['wc_order'=>$order['public_id']], 'receipt_email'=>$order['email']];
+    $metadata=['wc_order'=>$order['public_id']];
+    if($test){
+        $lines=[['price_data'=>['currency'=>'gbp','unit_amount'=>100,'product_data'=>['name'=>'Admin payment test — not a customer order']],'quantity'=>1]];
+        $metadata+=['admin_payment_test'=>'pound','original_total_pence'=>(string)$test['original_total_pence']];
+    }
+    $intentData=['metadata'=>$metadata, 'receipt_email'=>$order['email']];
     if(isset($details['deliveries'])){
         $destinations=array_values(array_filter($details['deliveries'],static fn($group)=>$group['method']==='delivery'));
         if(count($destinations)===1){$a=$destinations[0]['address'];$intentData['shipping']=['name'=>mb_substr(implode(', ',$destinations[0]['recipients']),0,200),'phone'=>$order['phone'],'address'=>['line1'=>$a['address1'],'line2'=>implode(', ',array_filter([$a['address2'],$a['address3']])),'city'=>$a['town'],'postal_code'=>$a['postcode'],'country'=>'GB']];}
@@ -45,7 +52,7 @@ function wc_start_payment(PDO $db,array $order): array {
     }
     $session=wc_stripe()->checkout->sessions->create([
         'mode'=>'payment','ui_mode'=>'elements','locale'=>'en-GB','phone_number_collection'=>['enabled'=>true],'allowed_payment_method_types'=>['card'],'line_items'=>$lines,'customer_email'=>$order['email'],
-        'client_reference_id'=>$order['public_id'],'metadata'=>['wc_order'=>$order['public_id']],
+        'client_reference_id'=>$order['public_id'],'metadata'=>$metadata,
         'payment_intent_data'=>$intentData,
         'return_url'=>wc_url('/purchase.php?order='.$order['public_id'].'&session_id={CHECKOUT_SESSION_ID}')
     ],['idempotency_key'=>'wc-elements-v1-'.$order['public_id']]);

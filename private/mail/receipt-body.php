@@ -8,7 +8,15 @@ function wc_mail_receipt_body(array $order,array $items,string $receiptUrl): arr
     $text="Payment Receipt\nOrder: ".$order['public_id']."\nPaid: ".$paid."\n\nCardholder’s Details\n".$order['customer_name']."\n".$order['email']."\n".$order['phone']."\nBilling Address:\n".implode("\n",$billing)."\n\nPayment Summary\n";
     $left='<h2 style="font-size:17px;margin:0 0 12px">Cardholder’s Details</h2><p style="margin:0 0 12px">'.$e($order['customer_name']).'<br>'.$e($order['email']).'<br>'.$e($order['phone']).'</p><p style="margin:0"><strong>Billing Address</strong><br>'.implode('<br>',array_map($e,$billing)).'</p>';
     $right='<h2 style="font-size:17px;margin:0 0 12px">Payment Summary</h2><p style="font-size:13px;overflow-wrap:anywhere;margin:0 0 12px"><strong>Order:</strong> '.$e($order['public_id']).'<br><strong>Paid:</strong> '.$e($paid).'</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">';
-    foreach(['Items'=>$order['subtotal_pence'],'Carriage Cost'=>$order['shipping_pence'],'Total Paid'=>$order['total_pence']] as $label=>$amount){$text.=$label.': '.$money($amount)."\n";$right.='<tr><td style="padding:5px 8px 5px 0">'.$e($label).'</td><td align="right" style="padding:5px 0;white-space:nowrap"><strong>'.$e($money($amount)).'</strong></td></tr>';}
+    $totals=['Items'=>$order['subtotal_pence'],'Carriage Cost'=>$order['shipping_pence']];
+    $test=$details['_admin_test_payment']??null;
+    if(is_array($test)&&($test['amount_pence']??null)===100){
+        $notice='Admin payment test — not a customer order. The complete payment was reduced to £1.00.';
+        $text.=$notice."\n";$right.='<tr><td colspan="2"><strong>'.$e($notice).'</strong></td></tr>';
+        $totals['Admin Test Adjustment']=100-(int)$test['original_total_pence'];
+    }
+    $totals['Total Paid']=$order['total_pence'];
+    foreach($totals as $label=>$amount){$text.=$label.': '.$money($amount)."\n";$right.='<tr><td style="padding:5px 8px 5px 0">'.$e($label).'</td><td align="right" style="padding:5px 0;white-space:nowrap"><strong>'.$e($money($amount)).'</strong></td></tr>';}
     $right.='</table>';
     $columns=static fn($a,$b)=>'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;border-collapse:collapse"><tr><td class="receipt-column" width="48%" valign="top" style="padding:16px 14px;overflow-wrap:anywhere;font-size:14px;line-height:1.5">'.$a.'</td><td class="receipt-column" width="52%" valign="top" style="padding:16px 14px;overflow-wrap:anywhere;font-size:14px;line-height:1.5">'.$b.'</td></tr></table>';
     $html='<p>Thank you, '.$e($order['customer_name']).'. Your payment has been received.</p><div style="border:1px solid #e6dfe3;border-radius:6px">'.$columns($left,$right).'</div>';

@@ -26,6 +26,9 @@
             const response = await fetch('/checkout-session.php', {method:'POST',body:new FormData(details),credentials:'same-origin',headers:{Accept:'application/json'}});
             const data = await response.json().catch(() => ({error:'Your checkout session has expired. Refresh the page and try again.'}));
             if (!response.ok) throw new Error(data.error || 'Unable to load secure payment.');
+            document.getElementById('admin-test-payment-notice').hidden = !data.adminTestPayment;
+            document.getElementById('admin-test-adjustment').hidden = !data.adminTestPayment;
+            if (data.adminTestPayment) document.getElementById('admin-test-adjustment-value').textContent = '−£' + data.testAdjustment;
             if (data.redirect) {window.location.assign(data.redirect); return;}
             if (typeof Stripe !== 'function') throw new Error('Secure payment could not load. Please check your connection and try again.');
             defaults = data.defaults;

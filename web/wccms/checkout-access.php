@@ -10,7 +10,7 @@ if($method==='GET'){
 if($method!=='POST'){http_response_code(405);header('Allow: GET, POST');exit;}
 wc_csrf_check('admin');
 if(!$admin){http_response_code(403);exit('Please sign in to the CMS before continuing.');}
-$grant=['admin_id'=>(int)$admin['id'],'version'=>(int)$admin['session_version'],'cms_session'=>session_id(),'expires'=>min(time()+900,(int)$_SESSION['wc_admin_signed_in']+43200)];
+$grant=['pound_test'=>wc_checkout_paused($conn)&&wc_checkout_test_payment_enabled($conn),'admin_id'=>(int)$admin['id'],'version'=>(int)$admin['session_version'],'cms_session'=>session_id(),'expires'=>min(time()+900,(int)$_SESSION['wc_admin_signed_in']+43200)];
 wc_audit($conn,(int)$admin['id'],'checkout.maintenance_bypass','settings',wc_delivery_config()['site_key']);
 // Bridge to the existing storefront session without widening the CMS cookie path.
 session_write_close();

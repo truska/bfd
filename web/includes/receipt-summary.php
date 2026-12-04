@@ -7,6 +7,7 @@ $receiptGroups=$details['deliveries']??[['key'=>'legacy','method'=>$details['met
 <link rel="stylesheet" href="/css/receipt-print.css?v=1">
 <script src="/js/receipt-print.js?v=1" defer></script>
 <?php if($order['status']==='pending'): ?><p class="alert alert-info">We are waiting for Stripe to confirm your payment. Please refresh this page shortly.</p><?php endif; ?>
+<?php if(wc_order_test_payment($order)): ?><p class="alert alert-warning">Admin payment test — not a customer order. The complete payment was reduced to £1.00.</p><?php endif; ?>
 <div class="row g-4" data-receipt-layout>
 <aside class="col-lg-5" data-receipt-billing><section class="card"><div class="card-body p-4">
 <h2 class="h5">Cardholder’s Details</h2>
@@ -17,7 +18,7 @@ echo implode('<br>',array_map('wc_e',$billing)); ?></address>
 <hr><h2 class="h5">Payment Summary</h2>
 <p class="small">Order reference:<br><strong class="order-reference"><?=wc_e($order['public_id'])?></strong></p>
 <p class="small">Status: <strong><?=wc_e(ucwords(str_replace('_',' ',$order['status'])))?></strong><?php if($order['paid_at']): ?><br>Paid: <?=wc_e(wc_local_date($order['paid_at']))?><?php endif; ?></p>
-<dl class="row mb-0"><dt class="col-7 fw-normal">Items</dt><dd class="col-5 text-end">£<?=wc_cart_decimal((int)$order['subtotal_pence'])?></dd><dt class="col-7 fw-normal">Carriage Cost</dt><dd class="col-5 text-end">£<?=wc_cart_decimal((int)$order['shipping_pence'])?></dd><dt class="col-7"><?=$order['status']==='pending'?'Total':'Total Paid'?></dt><dd class="col-5 text-end fw-bold">£<?=wc_cart_decimal((int)$order['total_pence'])?></dd>
+<dl class="row mb-0"><dt class="col-7 fw-normal">Items</dt><dd class="col-5 text-end">£<?=wc_cart_decimal((int)$order['subtotal_pence'])?></dd><dt class="col-7 fw-normal">Carriage Cost</dt><dd class="col-5 text-end">£<?=wc_cart_decimal((int)$order['shipping_pence'])?></dd><?php if($test=wc_order_test_payment($order)): ?><dt class="col-7 fw-normal">Admin Test Adjustment</dt><dd class="col-5 text-end">−£<?=wc_cart_decimal($test['original_total_pence']-100)?></dd><?php endif; ?><dt class="col-7"><?=$order['status']==='pending'?'Total':'Total Paid'?></dt><dd class="col-5 text-end fw-bold">£<?=wc_cart_decimal((int)$order['total_pence'])?></dd>
 <?php if((int)$order['refunded_pence']>0): ?><dt class="col-7 fw-normal">Refunded</dt><dd class="col-5 text-end">£<?=wc_cart_decimal((int)$order['refunded_pence'])?></dd><?php endif; ?></dl>
 </div></section></aside>
 <div class="col-lg-7" data-receipt-deliveries>

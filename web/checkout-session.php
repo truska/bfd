@@ -12,7 +12,7 @@ try{
     $details=wc_checkout_details($conn,$_POST,$items);
     $pending=wc_cart_query($conn,"SELECT * FROM wc_orders WHERE cart_id=? AND cart_version=? AND status='pending'",[$cart['id'],$cart['version']])->fetch(PDO::FETCH_ASSOC);
     if($pending){
-        $replace=$pending['delivery_json']!==wc_json($details);
+        $replace=!wc_checkout_pending_matches($pending,$details,wc_checkout_test_payment_active($conn));
         if($pending['stripe_session_id']){
             $existing=wc_stripe()->checkout->sessions->retrieve($pending['stripe_session_id']);
             if($existing->payment_status==='paid'){wc_mark_paid($conn,$existing->toArray());echo wc_json(['redirect'=>wc_url('/purchase.php?order='.$pending['public_id'])]);exit;}
@@ -21,9 +21,13 @@ try{
         if($replace){wc_cancel_pending($conn,(int)$cart['id']);$cart=wc_current_cart($conn);}
     }
     $order=wc_prepare_order($conn,$cart,$details);
+    $order=wc_checkout_apply_test_payment($conn,$order);
     $_SESSION['wc_owned_orders'][$order['public_id']]=time();
     $_SESSION['wc_checkout_values']=$details;
     $result=wc_start_payment($conn,$order);
+    $test=wc_order_test_payment($order);
+    $result['adminTestPayment']=$test!==null;
+    $result['testAdjustment']=$test?wc_cart_decimal($test['original_total_pence']-100):null;
     $result['publishableKey']=$publishable;
     $result['defaults']=['phoneNumber'=>$details['phone'],'billingAddress'=>wc_checkout_billing($details)];
     $result['shipping']=wc_cart_decimal((int)$order['shipping_pence']);
