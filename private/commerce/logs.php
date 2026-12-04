@@ -72,7 +72,7 @@ function wc_logs_action_details(mixed $json): array
 {
     $details=is_string($json)?json_decode($json,true):null;
     if(!is_array($details))return [];
-    $allowed=['amount_pence','before_pence','after_pence','refund_id','queue_id','media_id','fields','sections','images','ratio','fit','widths','available','reason','code','stripe_refund_id'];
+    $allowed=['amount_pence','before_pence','after_pence','refund_id','queue_id','media_id','fields','sections','images','ratio','fit','widths','available','reason','code','stripe_refund_id','delivery_key','previous_job_status','job_status'];
     $result=[];
     foreach($allowed as $key){
         if(!array_key_exists($key,$details))continue;

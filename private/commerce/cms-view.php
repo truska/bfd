@@ -33,7 +33,7 @@ function wc_cms_start(string $title, bool $authenticated, ?string $headingDetail
     $user = $authenticated ? wc_admin_user($conn) : null;
     $path = basename($_SERVER['SCRIPT_NAME'] ?? '');
     $refundView = in_array($path, ['refund.php','refund-order.php'], true) || ($path==='orders.php'&&($_GET['view'] ?? '') === 'refunds');
-    $orderPage = in_array($path,['orders.php','order.php','resend-receipt.php','refund.php','refund-order.php'],true);
+    $orderPage = in_array($path,['orders.php','order.php','delivery-notes.php','resend-receipt.php','refund.php','refund-order.php'],true);
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.wc_e($title).' | wITeCanvas</title><link rel="stylesheet" href="/assets/vendor/bootstrap/5.3.9/bootstrap.min.css"><link rel="stylesheet" href="/css/commerce.css"><link rel="stylesheet" href="/assets/vendor/fontawesome/5.0.13/css/all.css"><link rel="stylesheet" href="/css/wccms.css?v=20261203-1"><script src="/js/postcode-format.js?v=1" defer></script></head><body class="cms-page"><a class="visually-hidden-focusable cms-skip" href="#cms-main">Skip to content</a>';
     require_once dirname(__DIR__, 2) . '/web/includes/development-banner.php';
     echo '<header class="cms-topbar"><div class="cms-topbar-brand"><button class="cms-menu-toggle" id="cms-navigation-toggle" type="button" aria-controls="cms-sidebar" aria-expanded="true" aria-label="Collapse navigation" title="Toggle navigation"><i class="fas fa-bars" aria-hidden="true"></i></button><a class="cms-wordmark" href="/wccms/"><img class="cms-mark" src="/filestore/images/logos/wite-canvas-logo-sq-no-tag.webp" width="34" height="34" alt="">'.wc_brand_html().'</a><span class="cms-site-name">Flowers by Reids</span></div><div class="cms-account"><span class="cms-test-badge">Test mode</span>';
@@ -51,7 +51,8 @@ function wc_cms_start(string $title, bool $authenticated, ?string $headingDetail
     }
     if ($user && wc_admin_can($conn,(int)$user['id'],'orders.view')) {
         echo '<div class="cms-nav-section">Manage</div>';
-        $orderItems = [['icon' => 3, 'label' => 'Order Management', 'url' => '/wccms/orders.php', 'active' => $orderPage&&!$refundView]];
+        $orderItems = [['icon' => 3, 'label' => 'Order Management', 'url' => '/wccms/orders.php', 'active' => $orderPage&&!$refundView&&$path!=='delivery-notes.php'&&($_GET['view']??'')!=='delivery_notes']];
+        $orderItems[]=['icon'=>3,'label'=>'Print Delivery Notes','url'=>'/wccms/orders.php?view=delivery_notes','active'=>$path==='delivery-notes.php'||($path==='orders.php'&&($_GET['view']??'')==='delivery_notes')];
         if (wc_admin_can($conn, (int)$user['id'], 'orders.refund')) {
             $orderItems[] = ['icon' => 11, 'label' => 'Refunds', 'url' => '/wccms/orders.php?view=refunds', 'active' => $refundView];
         }

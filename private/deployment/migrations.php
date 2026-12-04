@@ -10,4 +10,5 @@ return [
     '007-catalogue' => ['script'=>'catalogue/migrate.php'],
     '008-gallery-details' => ['script'=>'catalogue/migrate-gallery-details.php'],
     '009-gallery-metadata' => ['script'=>'catalogue/backfill-gallery-metadata.php'],
+    '010-fulfilment' => ['script'=>'commerce/migrate-fulfilment.php','dependencies'=>['commerce/fulfilment-schema.php']],
 ];

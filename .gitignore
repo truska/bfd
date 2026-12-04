@@ -145,6 +145,7 @@
 !/private/catalogue/regenerate-product-images.php
 !/private/commerce/ACCOUNT-HOLD.md
 !/private/commerce/ADMIN-AUTH.md
+!/private/commerce/FULFILMENT.md
 !/private/commerce/LOGS.md
 !/private/commerce/admin-email-auth.php
 !/private/commerce/auth.php
@@ -155,13 +156,17 @@
 !/private/commerce/configure-webhook.php
 !/private/commerce/deliveries.php
 !/private/commerce/delivery-config.php
+!/private/commerce/delivery-note-view.php
 !/private/commerce/dependencies.json
+!/private/commerce/fulfilment-schema.php
+!/private/commerce/fulfilment.php
 !/private/commerce/ideal-postcodes.php
 !/private/commerce/install.php
 !/private/commerce/logs.php
 !/private/commerce/migrate-admin-auth.php
 !/private/commerce/migrate-deliveries.php
 !/private/commerce/migrate-financial.php
+!/private/commerce/migrate-fulfilment.php
 !/private/commerce/migrate-payment-fees.php
 !/private/commerce/payment-fees.php
 !/private/commerce/payments.php
@@ -1452,6 +1457,7 @@
 !/web/css/basket.css
 !/web/css/commerce.css
 !/web/css/custom.css
+!/web/css/delivery-notes.css
 !/web/css/magiczoomplus.css
 !/web/css/product-editor.css
 !/web/css/receipt-print.css
@@ -1514,6 +1520,7 @@
 !/web/js/checkout-maintenance.js
 !/web/js/cms-auth.js
 !/web/js/custom.js
+!/web/js/delivery-notes.js
 !/web/js/magiczoomplus.js
 !/web/js/postcode-check.js
 !/web/js/postcode-format.js
@@ -1540,9 +1547,11 @@
 !/web/tests/commerce.php
 !/web/tests/contact-mail.php
 !/web/tests/date-time.php
+!/web/tests/delivery-notes.cjs
 !/web/tests/deployment-migrations.php
 !/web/tests/development-banner.php
 !/web/tests/elements-checkout.php
+!/web/tests/fulfilment.php
 !/web/tests/mail.php
 !/web/tests/multi-delivery.php
 !/web/tests/payment-fees.php
@@ -1556,6 +1565,7 @@
 !/web/wccms/.user.ini
 !/web/wccms/action-log.php
 !/web/wccms/checkout-access.php
+!/web/wccms/delivery-notes.php
 !/web/wccms/email-auth.php
 !/web/wccms/email-log.php
 !/web/wccms/financial-stripe.php

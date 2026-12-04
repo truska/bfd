@@ -30,3 +30,5 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__.'/admin-email-auth.php';
 
 require_once __DIR__.'/checkout-maintenance.php';
+
+require_once __DIR__.'/fulfilment.php';
