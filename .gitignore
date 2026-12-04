@@ -149,6 +149,7 @@
 !/private/commerce/admin-email-auth.php
 !/private/commerce/auth.php
 !/private/commerce/bootstrap.php
+!/private/commerce/checkout-maintenance.php
 !/private/commerce/cms-session.php
 !/private/commerce/cms-view.php
 !/private/commerce/configure-webhook.php
@@ -1510,6 +1511,7 @@
 !/web/js/basket-editor.js
 !/web/js/billing-address.js
 !/web/js/checkout-details.js
+!/web/js/checkout-maintenance.js
 !/web/js/cms-auth.js
 !/web/js/custom.js
 !/web/js/magiczoomplus.js
@@ -1532,6 +1534,7 @@
 !/web/tests/cart-service.php
 !/web/tests/catalogue.php
 !/web/tests/checkout-addresses.php
+!/web/tests/checkout-maintenance.php
 !/web/tests/cms-logs.php
 !/web/tests/commerce.php
 !/web/tests/contact-mail.php
@@ -1551,6 +1554,7 @@
 !/web/tests/storefront-policy.php
 !/web/wccms/.user.ini
 !/web/wccms/action-log.php
+!/web/wccms/checkout-access.php
 !/web/wccms/email-auth.php
 !/web/wccms/email-log.php
 !/web/wccms/financial-stripe.php

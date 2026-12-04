@@ -3,6 +3,7 @@ require_once dirname(__DIR__).'/private/commerce/bootstrap.php';
 header('Content-Type: application/json');header('Cache-Control: no-store');header('Referrer-Policy: no-referrer');header('X-Content-Type-Options: nosniff');
 if(($_SERVER['REQUEST_METHOD']??'GET')!=='POST'){http_response_code(405);header('Allow: POST');echo wc_json(['error'=>'Please use the checkout form.']);exit;}
 wc_csrf_check();
+if(wc_checkout_paused($conn)&&!wc_checkout_admin_bypass($conn)){http_response_code(503);echo wc_json(['error'=>wc_checkout_pause_message()]);exit;}
 try{
     $publishable=wc_config()['stripe_publishable_key']??'';
     if(!is_string($publishable)||!str_starts_with($publishable,'pk_test_'))throw new RuntimeException('Missing Stripe test publishable key.');

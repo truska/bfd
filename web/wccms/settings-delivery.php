@@ -4,6 +4,14 @@ $admin=wc_admin_require($conn,'settings.manage');
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     wc_csrf_check('admin');
     try{
+        if (($_POST['action'] ?? '') === 'checkout_pause') {
+            $paused=($_POST['checkout_paused']??'')==='1';
+            $siteKey=wc_delivery_config()['site_key'];
+            $conn->beginTransaction();$before=wc_checkout_paused($conn);
+            wc_cart_query($conn,"INSERT INTO wc_settings (site_key,name,value_json,updated_by) VALUES (?,'checkout.paused',?,?) ON DUPLICATE KEY UPDATE value_json=VALUES(value_json),updated_by=VALUES(updated_by)",[$siteKey,wc_json($paused),$admin['id']]);
+            wc_audit($conn,(int)$admin['id'],'settings.checkout_pause','settings',$siteKey,['before'=>$before,'after'=>$paused]);
+            $conn->commit();wc_flash($paused?'Customer checkout paused. Admins can continue from the notice.':'Customer checkout is open.','success');wc_redirect('/wccms/settings-delivery.php');
+        }
         if (($_POST['action'] ?? '') === 'postcodes') {
             $input = $_POST['postcodes'] ?? null;
             if (!is_string($input)) throw new InvalidArgumentException('Enter the eligible postcode areas.');
@@ -32,6 +40,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
 }
 wc_page_start('Delivery Settings',true);
 ?>
+<section class="card mb-4" style="max-width:700px"><div class="card-body p-4"><h2 class="h5">Customer Checkout</h2><p>When paused, everyone sees the payment upgrade notice. Signed-in admins can choose to continue for testing. Customers can still shop and fill their basket.</p><form method="post"><?php wc_form_token('admin'); ?><input type="hidden" name="action" value="checkout_pause"><div class="form-check mb-3"><input class="form-check-input" id="checkout-paused" name="checkout_paused" type="checkbox" value="1" <?=wc_checkout_paused($conn)?'checked':''?>><label class="form-check-label" for="checkout-paused">Pause Customer Checkout</label></div><button class="btn btn-primary" type="submit">Save Checkout Status</button></form></div></section>
 <section class="card" style="max-width:700px"><div class="card-body p-4"><h2 class="h5">Delivery Fee</h2><p>The fixed fee is charged once for each property and delivery date. Multiple items going together share one fee. A different property or date attracts another fee. Collection is free.</p><form method="post"><?php wc_form_token('admin'); ?><label class="form-label" for="delivery-fee">Fee per Delivery (£)</label><input class="form-control mb-3" style="max-width:200px" id="delivery-fee" name="delivery_fee" type="number" min="0" max="999.99" step="0.01" required value="<?=wc_cart_decimal(wc_delivery_fee($conn))?>"><button type="submit" class="btn btn-primary">Save Delivery Fee</button></form><p class="small text-muted mt-3 mb-0">Saved orders retain their original delivery charges.</p></div></section>
 <section class="card mt-4" style="max-width:700px"><div class="card-body p-4">
 <h2 class="h5">Eligible Delivery Postcodes</h2>

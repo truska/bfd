@@ -1,14 +1,17 @@
 <?php
 require_once dirname(__DIR__).'/private/commerce/bootstrap.php';
+$checkoutBlocked=wc_checkout_paused($conn) && !(isset($_GET['admin_continue']) && wc_checkout_admin_bypass($conn));
+if($checkoutBlocked && ($_SERVER['REQUEST_METHOD']??'GET')!=='POST')wc_checkout_pause_screen();
 $cart=wc_current_cart($conn);$items=wc_items($conn,(int)$cart['id']);if(!$items)wc_redirect('/cart');
 if(wc_multi_delivery()){try{wc_delivery_groups($conn,$items);}catch(InvalidArgumentException $error){wc_flash($error->getMessage(),'danger');wc_redirect('/cart');}}
 $values=$_SESSION['wc_checkout_values']??[];
 $valid=false;
 if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
     wc_csrf_check();
-    try { $values=wc_checkout_details($conn,$_POST,$items); $_SESSION['wc_checkout_values']=$values; wc_redirect('/checkout.php'); }
+    try { $values=wc_checkout_details($conn,$_POST,$items); $_SESSION['wc_checkout_values']=$values; wc_redirect('/checkout.php'.(isset($_GET['admin_continue'])&&wc_checkout_admin_bypass($conn)?'?admin_continue=1':'')); }
     catch(InvalidArgumentException $error){ $values=array_intersect_key($_POST,array_flip(['billing_delivery_key','name','email','phone','method','recipient_name','address1','address2','town','postcode','separate_delivery','billing_address1','billing_address2','billing_town','billing_state','billing_postcode','billing_country'])); $values=array_filter($values,'is_string');if(is_array($_POST['delivery_instructions']??null))$values['delivery_instructions']=array_filter($_POST['delivery_instructions'],'is_string'); wc_flash($error->getMessage(),'danger'); }
 }
+if($checkoutBlocked)wc_checkout_pause_screen();
 try { $values=wc_checkout_details($conn,$values,$items); $valid=true; } catch(InvalidArgumentException $error) {}
 wc_page_start('Secure Checkout');
 ?>
