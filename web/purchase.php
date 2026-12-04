@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__DIR__).'/private/commerce/bootstrap.php';
 require_once dirname(__DIR__).'/private/commerce/receipt-access.php';
-header('Cache-Control: no-store, private');header('Referrer-Policy: no-referrer');header('X-Robots-Tag: noindex, nofollow, noarchive');
+header('Cache-Control: no-store, private');header('Referrer-Policy: no-referrer');
 $receipt=$_GET['receipt']??null;
 if($receipt!==null){
     $public=is_string($receipt)?wc_receipt_reference($receipt):null;

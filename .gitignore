@@ -1343,8 +1343,10 @@
 !/private/date-time.php
 !/private/dbcon.php
 !/private/deployment/MIGRATIONS.txt
+!/private/deployment/SEARCH-INDEXING.md
 !/private/deployment/STAGING.txt
 !/private/deployment/git-allowlist.php
+!/private/deployment/htaccess-renderer.php
 !/private/deployment/migrate-mail.php
 !/private/deployment/migrate.php
 !/private/deployment/migration-process.php
@@ -1354,6 +1356,7 @@
 !/private/deployment/release-inventory.php
 !/private/deployment/render-htaccess.php
 !/private/deployment/sync-source.php
+!/private/deployment/verify-indexing.php
 !/private/mail/bootstrap.php
 !/private/mail/contact.php
 !/private/mail/policy.php
@@ -1367,6 +1370,7 @@
 !/private/mail/vendor/phpmailer/src/PHPMailer.php
 !/private/mail/vendor/phpmailer/src/SMTP.php
 !/private/mail/worker.php
+!/private/search-indexing.php
 !/private/site.example.php
 !/private/storefront-policy.php
 !/web/.gitignore
@@ -1534,6 +1538,7 @@
 !/web/media/customer/.htaccess
 !/web/media/downloadable/.htaccess
 !/web/purchase.php
+!/web/robots.txt
 !/web/stripe-webhook.php
 !/web/tests/admin-auth.php
 !/web/tests/admin-pound-payment.php
@@ -1552,6 +1557,7 @@
 !/web/tests/development-banner.php
 !/web/tests/elements-checkout.php
 !/web/tests/fulfilment.php
+!/web/tests/indexing-live-rules.php
 !/web/tests/mail.php
 !/web/tests/multi-delivery.php
 !/web/tests/payment-fees.php
@@ -1559,6 +1565,9 @@
 !/web/tests/receipt-email.php
 !/web/tests/receipt-resend.php
 !/web/tests/recommendations.php
+!/web/tests/search-indexing-apache.cjs
+!/web/tests/search-indexing-http.cjs
+!/web/tests/search-indexing.php
 !/web/tests/security-boundaries.cjs
 !/web/tests/storefront-escaping.php
 !/web/tests/storefront-policy.php
@@ -1583,4 +1592,5 @@
 !/web/wccms/request-access.php
 !/web/wccms/resend-receipt.php
 !/web/wccms/settings-delivery.php
+!/web/wccms/settings-general.php
 !/web/wccms/setup.php

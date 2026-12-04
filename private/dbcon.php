@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__.'/search-indexing.php';
+wc_search_bootstrap();
 require_once __DIR__ . '/date-time.php';
 require_once __DIR__ . '/branding.php';
 // Shared bootstrap. Both public dbcon.php entry points require this file once.
@@ -39,6 +41,7 @@ try {
 }
 // Keep persisted timestamps consistent; convert to Europe/London for display.
 $conn->exec("SET time_zone = '+00:00'");
+wc_search_configure($conn);
 unset($config);
 if($wcCmsRequest && session_status()===PHP_SESSION_NONE){require_once __DIR__.'/commerce/cms-session.php';wc_cms_session_start($conn);}
 unset($wcCmsRequest);

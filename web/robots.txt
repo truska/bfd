@@ -1,0 +1,4 @@
+# Crawlers must be able to fetch pages to see their X-Robots-Tag and robots metadata.
+# Indexing permission is controlled by Settings > General and the server environment.
+User-agent: *
+Disallow:

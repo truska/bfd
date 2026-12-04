@@ -1,7 +1,10 @@
-# Development site: keep all resources out of search results.
+# BEGIN BFD INDEXING
+# Public PHP headers/metadata follow Settings > General. This guard also covers
+# private redirects/errors handled by Apache before PHP can run.
 <IfModule mod_headers.c>
-    Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" "expr=%{HTTP_HOST} =~ m#^(?:dev-bfd|(?:www[.])?bfd)[.]witecanvas[.]com(?::[0-9]+)?$#i || unescape(%{THE_REQUEST}) =~ m#[[:space:]]/+(?:wccms|truskacms|api|cart|cartv2|basket|checkout|purchase|receipt|reciept|login|logout|signup|forgot|forgot-password|reset|reset-password|activate|myaccount|your-account-update|customer-order|your-order-view|payment|process|delete|deletecart|change-password|change-email|images1|sitemap-generator|updatemailchimp|subscribe|stripe_v7[.]39|jstiny)(?:[/?.[:space:]]|$)#i || unescape(%{THE_REQUEST}) =~ m#[[:space:]]/+(?!inside[.]php(?:[/?[:space:]]|$))[^?[:space:]]*[.]php(?:[/?[:space:]]|$)#i || unescape(%{THE_REQUEST}) =~ m#[[:space:]]/+inside[.]php[?][^[:space:]]*url=/?(?:wccms|api|cart|cartv2|checkout|purchase|receipt|reciept|login|logout|signup|forgot|reset|activate|myaccount|payment|process|delete)(?:[/&[:space:]]|$)#i"
 </IfModule>
+# END BFD INDEXING
 
 RewriteEngine On
 RewriteBase /
@@ -27,16 +30,18 @@ RewriteRule ^(?:delete|deletecart|process|payment|change-password|change-email|i
 RewriteRule ^(?:login|signup|forgot|forgot-password|reset|reset-password|activate)(?:/|$) /cart [R=302,L,NC]
 RewriteRule ^includes/(?:ajaxsaveshippingv2|ajaxcheckcomp|ajaxgetcart|inc-delete-basket|inc-deletebasket|order-process|paymentprocess|include-stripepaymentv2|user-login|user-signup|user-reset-password|user-forgot-password|user-activation)\.php$ - [G,L,NC]
 
-# All active purchase pages use the external HTTPS port.
-RewriteCond %{HTTPS} !=on
+# BEGIN BFD CANONICAL
+# HTTPS and the development canonical host. Render for each deployment environment.
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^dev-bfd\.witecanvas\.com:28086$ [NC]
 RewriteRule ^ https://dev-bfd.witecanvas.com:28086%{REQUEST_URI} [R=302,L,NE]
 
-# Keep home/legacy index requests on this development site.
-# Temporary redirects avoid permanently caching development URLs.
+# Existing home and retired basket destinations.
 RewriteRule ^(?:index\.(?:html?|php|asp)|home(?:\.html?)?)?$ https://dev-bfd.witecanvas.com:28086/flowers-by-reids [R=302,L]
-
-# New purchase system; old basket URLs stay usable.
 RewriteRule ^cartv2(?:/.*)?$ https://dev-bfd.witecanvas.com:28086/cart [R=302,L]
+# END BFD CANONICAL
+
+# New purchase system.
 RewriteRule ^cart/?$ cart.php [L,QSA]
 RewriteRule ^checkout/?$ checkout.php [L,QSA]
 

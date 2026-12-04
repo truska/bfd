@@ -1,5 +1,6 @@
 <?php
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
+require dirname(__DIR__,2).'/private/search-indexing.php';
 // Render plain metadata with hostile fixture values; no database or real CMS writes.
 function wc_e($v):string{return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function getCompanyName($prefs):string{return $prefs['company'];}

@@ -21,7 +21,7 @@ if(is_file($private.'/mail/policy.php')){
  unset($policy);
 }
 $rules=file_get_contents(dirname($private).'/web/.htaccess');
-$check(str_contains($rules,'X-Robots-Tag'),'noindex header configured (not access control)');
+$check(str_contains($rules,'X-Robots-Tag'),'private-route noindex guard configured (public indexing is controlled in PHP)');
 $originalRules=dirname($private).'/web/filestore/images/products/original/.htaccess';
 $check(is_file($originalRules),'original-image HTTP protection present (HTTP verification required)');
 if(in_array('--database',array_slice($argv,1),true)){

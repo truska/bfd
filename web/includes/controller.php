@@ -55,6 +55,8 @@ if (wc_storefront_template($pageLayout, 'page') === null) {
 $queryBanner = db_execute($conn, 'SELECT * FROM layout WHERE id = ?', [$rowpage['bannerlayout']]);
 $rowBanner = db_fetch_assoc($queryBanner);
 $bannerLayout = $rowBanner['url'] ?? '';
+// Only a validated public template may opt into the public indexing policy.
+$GLOBALS['wc_search_public_page']=true;
 $pageBackground = $rowpage['imagebg'] ?: 'bgdefault.jpg';
 $homePage = (int) ($prefs['prefHomePage'] ?? 0) === (int) $slugID ? 'Yes' : 'No';
 $queryHomePage = db_execute($conn, 'SELECT * FROM pages WHERE id = ?', [(int) ($prefs['prefHomePage'] ?? 1)]);

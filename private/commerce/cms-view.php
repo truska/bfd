@@ -34,7 +34,7 @@ function wc_cms_start(string $title, bool $authenticated, ?string $headingDetail
     $path = basename($_SERVER['SCRIPT_NAME'] ?? '');
     $refundView = in_array($path, ['refund.php','refund-order.php'], true) || ($path==='orders.php'&&($_GET['view'] ?? '') === 'refunds');
     $orderPage = in_array($path,['orders.php','order.php','delivery-notes.php','resend-receipt.php','refund.php','refund-order.php'],true);
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.wc_e($title).' | wITeCanvas</title><link rel="stylesheet" href="/assets/vendor/bootstrap/5.3.9/bootstrap.min.css"><link rel="stylesheet" href="/css/commerce.css"><link rel="stylesheet" href="/assets/vendor/fontawesome/5.0.13/css/all.css"><link rel="stylesheet" href="/css/wccms.css?v=20261203-1"><script src="/js/postcode-format.js?v=1" defer></script></head><body class="cms-page"><a class="visually-hidden-focusable cms-skip" href="#cms-main">Skip to content</a>';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'.wc_search_meta().'<title>'.wc_e($title).' | wITeCanvas</title><link rel="stylesheet" href="/assets/vendor/bootstrap/5.3.9/bootstrap.min.css"><link rel="stylesheet" href="/css/commerce.css"><link rel="stylesheet" href="/assets/vendor/fontawesome/5.0.13/css/all.css"><link rel="stylesheet" href="/css/wccms.css?v=20261203-1"><script src="/js/postcode-format.js?v=1" defer></script></head><body class="cms-page"><a class="visually-hidden-focusable cms-skip" href="#cms-main">Skip to content</a>';
     require_once dirname(__DIR__, 2) . '/web/includes/development-banner.php';
     echo '<header class="cms-topbar"><div class="cms-topbar-brand"><button class="cms-menu-toggle" id="cms-navigation-toggle" type="button" aria-controls="cms-sidebar" aria-expanded="true" aria-label="Collapse navigation" title="Toggle navigation"><i class="fas fa-bars" aria-hidden="true"></i></button><a class="cms-wordmark" href="/wccms/"><img class="cms-mark" src="/filestore/images/logos/wite-canvas-logo-sq-no-tag.webp" width="34" height="34" alt="">'.wc_brand_html().'</a><span class="cms-site-name">Flowers by Reids</span></div><div class="cms-account"><span class="cms-test-badge">Test mode</span>';
     if ($user) {
@@ -79,9 +79,10 @@ function wc_cms_start(string $title, bool $authenticated, ?string $headingDetail
         wc_cms_menu_group('Financial',$financialIcon,[['icon'=>$stripeIcon,'label'=>'Stripe','url'=>'/wccms/financial-stripe.php','active'=>$path==='financial-stripe.php']],$path==='financial-stripe.php');
     }
     $settingsItems=[];
+    if($user&&wc_admin_can($conn,(int)$user['id'],'settings.manage'))$settingsItems[]=['icon'=>16,'label'=>'General','url'=>'/wccms/settings-general.php','active'=>$path==='settings-general.php'];
     if($user&&wc_admin_can($conn,(int)$user['id'],'settings.manage'))$settingsItems[]=['icon'=>39,'label'=>'Delivery','url'=>'/wccms/settings-delivery.php','active'=>$path==='settings-delivery.php'];
     if($user&&wc_admin_can($conn,(int)$user['id'],'products.manage'))$settingsItems[]=['icon'=>16,'label'=>'Image Profiles','url'=>'/wccms/image-profiles.php','active'=>$path==='image-profiles.php'];
-    if($settingsItems)wc_cms_menu_group('Settings',16,$settingsItems,in_array($path,['settings-delivery.php','image-profiles.php'],true));
+    if($settingsItems)wc_cms_menu_group('Settings',16,$settingsItems,in_array($path,['settings-general.php','settings-delivery.php','image-profiles.php'],true));
     if($user&&wc_admin_can($conn,(int)$user['id'],'settings.manage')){
         wc_cms_menu_group('Logs',3,[
             ['icon'=>3,'label'=>'Action Log','url'=>'/wccms/action-log.php','active'=>$path==='action-log.php'],

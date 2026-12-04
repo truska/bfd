@@ -13,7 +13,7 @@ $tree = static function(string $relative,array $extensions) use ($root,$add): vo
         if($file->isFile() && (in_array(strtolower($file->getExtension()),$extensions,true) || in_array(strtoupper($file->getFilename()),['LICENSE','COPYING','NOTICE','VERSION'],true))) $add(substr($file->getPathname(),strlen($root)+1));
     }
 };
-foreach(['.htaccess','inside.php','address-lookup.php','cart-add.php','cart.php','checkout-session.php','checkout.php','purchase.php','stripe-webhook.php'] as $name)$add('web/'.$name);
+foreach(['.htaccess','robots.txt','inside.php','address-lookup.php','cart-add.php','cart.php','checkout-session.php','checkout.php','purchase.php','stripe-webhook.php'] as $name)$add('web/'.$name);
 $includes=[
  'address-picker.php','banner-large.php','banner-specials-bottom.php','banner-standard.php',
  'cart-deliveries.php','cart-delivery-item.php','checkout-buyer.php','checkout-details.php',
@@ -40,7 +40,7 @@ foreach(['filestore','media'] as $dir){
   if($file->getFilename()==='.htaccess')$add(substr($file->getPathname(),strlen($root)+1));
  }
 }
-foreach(['branding.php','cart.php','database-functions.php','date-time.php','dbcon.php','storefront-policy.php','site.example.php'] as $name)$add('private/'.$name);
+foreach(['branding.php','cart.php','database-functions.php','date-time.php','dbcon.php','search-indexing.php','storefront-policy.php','site.example.php'] as $name)$add('private/'.$name);
 foreach(['catalogue','commerce','mail'] as $dir){
  foreach(glob($root.'/private/'.$dir.'/*.php') as $path){
   if(basename($path)!=='config.php')$add('private/'.$dir.'/'.basename($path));
@@ -51,7 +51,7 @@ foreach(['catalogue','commerce','mail'] as $dir){
 $tree('private/commerce/vendor',['php','json','md','txt']);
 $tree('private/mail/vendor',['php','json','md','txt']);
 foreach(glob(__DIR__.'/*.php') as $path)$add('private/deployment/'.basename($path));
-foreach(['STAGING.txt','MIGRATIONS.txt'] as $name)if(is_file(__DIR__.'/'.$name))$add('private/deployment/'.$name);
+foreach(['STAGING.txt','MIGRATIONS.txt','SEARCH-INDEXING.md'] as $name)if(is_file(__DIR__.'/'.$name))$add('private/deployment/'.$name);
 ksort($files);
 $findings=[];
 foreach($files as $relative=>$info){

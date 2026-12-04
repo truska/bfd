@@ -12,7 +12,7 @@ $metaKeywords=$rowpage['metakeywords'] ?: ($prefs['prefDefaultMetaKeywords']??''
 <meta name="description" content="<?=wc_e($metaDescription)?>">
 <meta name="keywords" content="<?=wc_e($metaKeywords)?>">
 <meta name="language" content="en-uk">
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<?=wc_search_meta()?>
 <meta name="revisit-after" content="30">
 <meta name="author" content="<?=wc_e(getCompanyName($prefs))?>">
 <meta name="copyright" content="<?=wc_e(getCompanyName($prefs))?>">
@@ -21,4 +21,3 @@ $metaKeywords=$rowpage['metakeywords'] ?: ($prefs['prefDefaultMetaKeywords']??''
 <meta name="document-type" content="Public">
 <meta name="document-class" content="Completed">
 <meta name="document-distribution" content="Global">
-<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet">
