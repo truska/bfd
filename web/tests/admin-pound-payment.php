@@ -47,6 +47,9 @@ wc_stripe();$transport=new class implements \Stripe\HttpClient\ClientInterface {
  }
 };\Stripe\ApiRequestor::setHttpClient($transport);
 wc_start_payment($conn,$order);$params=$transport->created;
+poundCheck($params['payment_intent_data']['description']==='ADMIN £1 TEST - BFD Order No.'.$order['public_id'].' - '.$order['customer_name'],'Incorrect £1 admin payment description');
+poundCheck($params['payment_intent_data']['receipt_email']===$order['email'],'Admin test receipt email changed');
+poundCheck($params['metadata']===['wc_order'=>$order['public_id'],'admin_payment_test'=>'pound','original_total_pence'=>'5499']&&$params['payment_intent_data']['metadata']===$params['metadata'],'Admin test metadata changed');
 poundCheck(count($params['line_items'])===1&&$params['line_items'][0]['price_data']['unit_amount']===100&&$params['line_items'][0]['quantity']===1,'Stripe charge differs from £1');
 poundCheck($params['metadata']['admin_payment_test']==='pound'&&$params['payment_intent_data']['metadata']['original_total_pence']==='5499','Stripe test metadata missing');
 poundCheck((int)$conn->query('SELECT amount_pence FROM wc_payments')->fetchColumn()===100,'Payment snapshot incorrect');

@@ -43,7 +43,7 @@ function wc_start_payment(PDO $db,array $order): array {
         $lines=[['price_data'=>['currency'=>'gbp','unit_amount'=>100,'product_data'=>['name'=>'Admin payment test — not a customer order']],'quantity'=>1]];
         $metadata+=['admin_payment_test'=>'pound','original_total_pence'=>(string)$test['original_total_pence']];
     }
-    $intentData=['metadata'=>$metadata, 'receipt_email'=>$order['email']];
+    $intentData=['metadata'=>$metadata, 'receipt_email'=>$order['email'], 'description'=>($test?'ADMIN £1 TEST - ':'').'BFD Order No.'.$order['public_id'].' - '.$order['customer_name']];
     if(isset($details['deliveries'])){
         $destinations=array_values(array_filter($details['deliveries'],static fn($group)=>$group['method']==='delivery'));
         if(count($destinations)===1){$a=$destinations[0]['address'];$intentData['shipping']=['name'=>mb_substr(implode(', ',$destinations[0]['recipients']),0,200),'phone'=>$order['phone'],'address'=>['line1'=>$a['address1'],'line2'=>implode(', ',array_filter([$a['address2'],$a['address3']])),'city'=>$a['town'],'postal_code'=>$a['postcode'],'country'=>'GB']];}

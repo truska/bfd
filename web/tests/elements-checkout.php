@@ -35,6 +35,8 @@ if(($argv[1]??'')==='--stripe-test-api'){
     $p=$transport->created;
     if($p['ui_mode']!=='elements'||isset($p['success_url'])||isset($p['cancel_url'])||!isset($p['return_url']))throw new RuntimeException('Wrong UI or redirect parameters');
     if($p['customer_email']!==$order['email']||$p['payment_intent_data']['shipping']['name']!=='Test Recipient'||$p['payment_intent_data']['receipt_email']!==$order['email'])throw new RuntimeException('Contact/delivery mismatch');
+    if($p['payment_intent_data']['description']!=='BFD Order No.'.$order['public_id'].' - '.$order['customer_name'])throw new RuntimeException('Incorrect payment description');
+    if($p['metadata']!==['wc_order'=>$order['public_id']]||$p['payment_intent_data']['metadata']!==$p['metadata'])throw new RuntimeException('Order metadata changed');
     if(count($p['line_items'])!==2||$p['line_items'][1]['price_data']['unit_amount']!==500)throw new RuntimeException('Incorrect line items');
     echo "PASS Elements Session contract, customer and recipient separation, delivery totals and local session persistence\n";
 }
