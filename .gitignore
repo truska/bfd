@@ -1357,6 +1357,7 @@
 !/private/deployment/render-htaccess.php
 !/private/deployment/sync-source.php
 !/private/deployment/verify-indexing.php
+!/private/mail/REFUNDS.md
 !/private/mail/bootstrap.php
 !/private/mail/contact.php
 !/private/mail/policy.php
@@ -1565,6 +1566,7 @@
 !/web/tests/receipt-email.php
 !/web/tests/receipt-resend.php
 !/web/tests/recommendations.php
+!/web/tests/refund-email.php
 !/web/tests/search-indexing-apache.cjs
 !/web/tests/search-indexing-http.cjs
 !/web/tests/search-indexing.php

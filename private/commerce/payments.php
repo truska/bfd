@@ -93,6 +93,15 @@ function wc_mark_paid(PDO $db,array $session): void {
     }
 }
 function wc_sync_refund(PDO $db,array $refund): void {
+    $ownTransaction=!$db->inTransaction();if($ownTransaction)$db->beginTransaction();
+    try{
+        wc_apply_refund_notification($db,$refund);
+        if($ownTransaction)$db->commit();
+    }catch(Throwable $error){if($ownTransaction&&$db->inTransaction())$db->rollBack();throw $error;}
+    if($ownTransaction)wc_mail_try_flush($db);
+}
+/** Called inside the same transaction as the refund state and queued notification. */
+function wc_apply_refund_notification(PDO $db,array $refund): void {
     $intent=$refund['payment_intent']??'';if(is_array($intent))$intent=$intent['id']??'';
     $order=wc_cart_query($db,'SELECT * FROM wc_orders WHERE stripe_payment_intent=? FOR UPDATE',[$intent])->fetch(PDO::FETCH_ASSOC);
     if(!$order)return;
@@ -100,6 +109,7 @@ function wc_sync_refund(PDO $db,array $refund): void {
     if(!is_string($id)||!str_starts_with($id,'re_')||!is_int($amount)||$amount<1||$amount>(int)$order['total_pence']||($refund['currency']??'')!==$order['currency']||!in_array($status,['pending','requires_action','succeeded','failed','canceled'],true)){throw new RuntimeException('Invalid refund notification.');}
     $localId=$refund['metadata']['wc_refund_id']??0;
     $local=wc_cart_query($db,'SELECT * FROM wc_refunds WHERE stripe_refund_id=? OR (id=? AND order_id=?) FOR UPDATE',[$id,(int)$localId,$order['id']])->fetch(PDO::FETCH_ASSOC);
+    $newSuccess=$status==='succeeded'&&(!$local||$local['status']!=='succeeded');
     if($local){
         if((int)$local['order_id']!==(int)$order['id']||(int)$local['amount_pence']!==$amount){throw new RuntimeException('Refund amount mismatch.');}
         // Never let an out-of-order pending notification undo a completed refund.
@@ -112,6 +122,10 @@ function wc_sync_refund(PDO $db,array $refund): void {
     if($refunded>(int)$order['total_pence'])throw new RuntimeException('Refund total exceeds order amount.');
     $orderStatus=$refunded===(int)$order['total_pence']?'refunded':($refunded>0?'partially_refunded':'paid');
     wc_cart_query($db,'UPDATE wc_orders SET refunded_pence=?,status=? WHERE id=?',[$refunded,$orderStatus,$order['id']]);
+    if($newSuccess){
+        $refundId=(int)wc_cart_query($db,'SELECT id FROM wc_refunds WHERE stripe_refund_id=?',[$id])->fetchColumn();
+        wc_mail_refund_notice($db,$refundId);
+    }
     wc_audit($db,null,'refund.'.$status,'order',$order['public_id'],['stripe_refund_id'=>$id,'amount_pence'=>$amount]);
 }
 function wc_process_event(PDO $db,array $event): void {
@@ -171,5 +185,6 @@ function wc_refund(PDO $db,int $actor,int $orderId,int $amount,string $reason,st
         if($definiteFailure)wc_audit($db,$actor,'refund.rejected','order',$order['public_id'],['refund_id'=>$refundId,'code'=>$code]);
         throw $error;
     }
+    wc_mail_try_flush($db);
     return wc_cart_query($db,'SELECT * FROM wc_refunds WHERE id=?',[$refundId])->fetch(PDO::FETCH_ASSOC);
 }

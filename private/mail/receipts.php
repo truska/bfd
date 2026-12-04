@@ -29,3 +29,17 @@ function wc_mail_resend_receipt(PDO $db,int $orderId,int $actor,string $requestK
         $db->commit();return $id;
     }catch(Throwable $error){if($db->inTransaction())$db->rollBack();throw $error;}
 }
+
+/** One notification per successful Stripe refund, using the receipt's routing policy. */
+function wc_mail_refund_notice(PDO $db,int $refundId): int {
+    $query=$db->prepare('SELECT r.id AS refund_id,r.status AS refund_status,r.stripe_refund_id,r.amount_pence,o.* FROM wc_refunds r INNER JOIN wc_orders o ON o.id=r.order_id WHERE r.id=?');
+    $query->execute([$refundId]);$refund=$query->fetch(PDO::FETCH_ASSOC);
+    if(!$refund||$refund['refund_status']!=='succeeded'||!is_string($refund['stripe_refund_id'])||!str_starts_with($refund['stripe_refund_id'],'re_')||(int)$refund['amount_pence']<1||(int)$refund['amount_pence']>(int)$refund['total_pence'])throw new InvalidArgumentException('A confirmed successful refund is required for a refund email.');
+    $site=wc_mail_site($db);$e='wc_mail_escape';
+    $amount=($refund['currency']==='gbp'?'£':strtoupper($refund['currency']).' ').number_format((int)$refund['amount_pence']/100,2,'.',',');
+    $text='Hello '.$refund['customer_name'].",\n\nA refund of ".$amount.' has been issued against your order '.$refund['public_id'].".\n\nThank you,\n".$site['name']."\n";
+    $html='<p>Hello '.$e($refund['customer_name']).',</p><p>A refund of <strong>'.$e($amount).'</strong> has been issued against your order <strong>'.$e($refund['public_id']).'</strong>.</p><p>Thank you,<br>'.$e($site['name']).'</p>';
+    $company=wc_receipt_company_lines($db);
+    if($company){$text.="\n".implode("\n",$company)."\n";$html.='<div style="border-top:1px solid #e6dfe3;margin-top:24px;padding-top:16px;font-size:12px;line-height:1.5">'.implode('<br>',array_map($e,$company)).'</div>';}
+    return wc_mail_enqueue($db,['to'=>[['email'=>$refund['email'],'name'=>$refund['customer_name']]],'cc'=>$site['owner']!==''?[$site['owner']]:[],'bcc'=>['bfd@truska.com'],'subject'=>'Refund Issued — '.$refund['public_id'],'text'=>$text,'html'=>wc_mail_layout('Refund Issued',$html,$site['name'])],'refund-issued:'.hash('sha256',$refund['stripe_refund_id']),'refund');
+}
