@@ -18,10 +18,12 @@ foreach(wc_items($conn,(int)$pickerCart['id']) as $saved){if($saved['delivery_js
 <?php foreach($pickerExisting as $token=>$address): ?><option value="<?=wc_e($token)?>">Use Basket Address: <?=wc_e(wc_address_label($address))?></option><?php endforeach; ?>
 <option value="manual" <?=$pickerToken==='manual'?'selected':''?>>Enter Address Manually</option></select>
 <button type="button" class="btn btn-link p-0 small mb-3" data-more-addresses hidden>More Addresses</button>
-</div><p class="small text-muted" data-address-placeholder>Address choices will appear here after a successful postcode check.</p><div data-address-fields-home><fieldset data-selected-address hidden><legend class="h6">Delivery Address</legend>
+</div><button type="button" class="btn btn-outline-secondary btn-sm mb-3" data-enter-address-manually hidden>Enter Address Manually</button><p class="small text-muted" data-address-placeholder>Check your postcode to find an address or enter it manually.</p><div data-address-fields-home><fieldset data-selected-address hidden><legend class="h6">Delivery Address</legend>
 <?php foreach(['address1'=>'Address Line 1','address2'=>'Address Line 2 (Optional)','address3'=>'Address Line 3 (Optional)','town'=>'Town'] as $field=>$label): ?>
 <label class="form-label d-block"><?=$label?><input class="form-control mb-2" data-address-field="<?=$field?>" name="delivery_<?=$field?>" maxlength="<?=$field==='town'?100:200?>" value="<?=wc_e($pickerInitial[$field]??'')?>" autocomplete="off"></label>
 <?php endforeach; ?>
+<label class="form-label d-block">Postcode<input class="form-control mb-2" data-dialog-postcode autocomplete="shipping postal-code" maxlength="12" value="<?=wc_e($pickerPostcode)?>"></label>
+<p class="small" data-dialog-postcode-status role="status" aria-live="polite"></p>
 <?php if(empty($picker['external_recipient'])): ?><label class="form-label d-block">Recipient Name<input name="recipient_name" class="form-control mb-2" data-recipient maxlength="200" autocomplete="shipping name" value="<?=wc_e($pickerInitial['recipient_name']??'')?>"></label><?php endif; ?>
 </fieldset></div>
 <div data-line-notes hidden><label class="form-label d-block">Delivery Instructions for This Item (Optional)<textarea name="instructions" class="form-control" rows="3" maxlength="2000" data-line-instructions placeholder="Instructions for delivering this item, separate from the card message."><?=wc_e($pickerInitial['instructions']??'')?></textarea></label>
@@ -33,7 +35,7 @@ foreach(wc_items($conn,(int)$pickerCart['id']) as $saved){if($saved['delivery_js
 </div>
 <dialog class="address-dialog" id="<?=wc_e($pickerDialogId)?>" aria-labelledby="<?=wc_e($pickerDialogId)?>-title" data-manual-dialog>
 <div class="address-dialog-header"><h3 class="h5 mb-0" id="<?=wc_e($pickerDialogId)?>-title">Enter Delivery Address</h3><button class="btn-close" type="button" aria-label="Close manual address entry" data-cancel-manual></button></div>
-<div class="address-dialog-body" data-manual-body></div>
+<div class="address-dialog-body" data-manual-body><p class="alert alert-info small" data-address-lookup-message hidden>Sorry, we could not find your postcode. Please enter it manually below.</p></div>
 <div class="address-dialog-footer"><button type="button" class="btn btn-outline-secondary" data-cancel-manual>Cancel</button><button type="button" class="btn btn-primary" data-save-manual>Save Address</button></div>
 </dialog>
 </div>

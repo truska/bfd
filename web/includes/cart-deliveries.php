@@ -36,5 +36,5 @@ $deliveryGroups=wc_delivery_groups($conn,$items,false);$itemMap=array_column($it
 <aside class="col-lg-5"><section class="card"><div class="card-body p-4"><h2 class="h4">Basket Total</h2><p>Items <strong class="float-end">£<?=wc_cart_decimal(wc_cart_subtotal($items))?></strong></p><p>Delivery <strong class="float-end">£<?=wc_cart_decimal($shipping)?></strong></p><p class="h4">Total <span class="float-end">£<?=wc_cart_decimal(wc_cart_subtotal($items)+$shipping)?></span></p><hr>
 <form method="post" action="/checkout.php" data-checkout-details data-grouped="1"><?php wc_form_token();include __DIR__.'/checkout-buyer.php'; ?><button class="btn btn-primary w-100 mt-3" type="submit">Continue to Payment</button></form></div></section></aside></div>
 <script src="/js/basket-editor.js?v=1"></script>
-<script src="/js/postcode-check.js?v=2"></script><script src="/js/address-picker.js?v=7"></script><script src="/js/billing-address.js?v=2"></script><script src="/js/checkout-details.js?v=4"></script>
+<script src="/js/postcode-check.js?v=3"></script><script src="/js/address-picker.js?v=10"></script><script src="/js/billing-address.js?v=2"></script><script src="/js/checkout-details.js?v=4"></script>
 <?php wc_page_end(); ?>

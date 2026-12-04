@@ -145,6 +145,7 @@
 !/private/catalogue/regenerate-product-images.php
 !/private/commerce/ACCOUNT-HOLD.md
 !/private/commerce/ADMIN-AUTH.md
+!/private/commerce/DELIVERY-ADDRESS.md
 !/private/commerce/FULFILMENT.md
 !/private/commerce/LOGS.md
 !/private/commerce/admin-email-auth.php
@@ -1553,6 +1554,8 @@
 !/web/tests/commerce.php
 !/web/tests/contact-mail.php
 !/web/tests/date-time.php
+!/web/tests/delivery-address-fixture.php
+!/web/tests/delivery-address.cjs
 !/web/tests/delivery-notes.cjs
 !/web/tests/deployment-migrations.php
 !/web/tests/development-banner.php
@@ -1560,6 +1563,7 @@
 !/web/tests/fulfilment.php
 !/web/tests/indexing-live-rules.php
 !/web/tests/mail.php
+!/web/tests/manual-delivery.php
 !/web/tests/multi-delivery.php
 !/web/tests/payment-fees.php
 !/web/tests/php-modernization.php

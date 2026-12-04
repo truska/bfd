@@ -71,6 +71,6 @@ $cartExcluded = array_map(static fn($date) => (new DateTimeImmutable($date))->fo
 </form>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
-<script src="<?= $escapeCart($baseURL) ?>/js/postcode-check.js?v=2"></script>
-<script src="<?= $escapeCart($baseURL) ?>/js/address-picker.js?v=7"></script>
+<script src="<?= $escapeCart($baseURL) ?>/js/postcode-check.js?v=3"></script>
+<script src="<?= $escapeCart($baseURL) ?>/js/address-picker.js?v=10"></script>
 <script src="<?= $escapeCart($baseURL) ?>/js/product-cart.js?v=3"></script>

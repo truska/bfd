@@ -17,6 +17,12 @@
             this.validated = null;this.input.setCustomValidity('');this.show('');
             if(this.enabled() && this.input.value.trim()) this.timer = setTimeout(() => this.validate(),300);
         }
+        // Reuse a successful approved-area check from the address dialog.
+        useValidatedPostcode(value) {
+            clearTimeout(this.timer);this.request?.abort();this.revision++;
+            this.input.value=value;this.validated=value.replace(/\s+/g,'').toUpperCase();
+            this.input.setCustomValidity('');this.show('Delivery is available to this postcode.',true);
+        }
         async validate() {
             clearTimeout(this.timer);
             if(!this.enabled()) {this.input.setCustomValidity('');return true;}
