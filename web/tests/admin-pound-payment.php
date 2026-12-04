@@ -41,13 +41,21 @@ poundCheck((int)$order['subtotal_pence']===5000&&(int)$order['shipping_pence']==
 poundCheck(wc_checkout_apply_test_payment($conn,$order)['delivery_json']===$order['delivery_json'],'Retry changed snapshot');
 wc_stripe();$transport=new class implements \Stripe\HttpClient\ClientInterface {
  public array $created=[];
+ public array $customer=[];
+ public array $customerKeys=[];
  public function request($method,$url,$headers,$params,$hasFile,$apiMode='v1',$maxNetworkRetries=null){
+  if(str_ends_with($url,'/customers')){
+   $this->customer=$params;$this->customerKeys=array_values(array_filter($headers,static fn($header)=>stripos($header,'Idempotency-Key:')===0));
+   return [json_encode(['id'=>'cus_test_pound','object'=>'customer','name'=>$params['name'],'email'=>$params['email']]),200,[]];
+  }
   $this->created=$params;
   return [json_encode(['id'=>'cs_test_pound','object'=>'checkout.session','livemode'=>false,'client_secret'=>'test-secret','ui_mode'=>'elements','status'=>'open']),200,[]];
  }
 };\Stripe\ApiRequestor::setHttpClient($transport);
 wc_start_payment($conn,$order);$params=$transport->created;
-poundCheck($params['payment_intent_data']['description']==='ADMIN £1 TEST - BFD Order No.'.$order['public_id'].' - '.$order['customer_name'],'Incorrect £1 admin payment description');
+poundCheck($params['payment_intent_data']['description']==='ADMIN £1 TEST - BFD Order No.'.$order['public_id'],'Incorrect £1 admin payment description');
+poundCheck($params['customer']==='cus_test_pound'&&!isset($params['customer_email'])&&$transport->customer['name']===$order['customer_name']&&$transport->customer['email']===$order['email'],'Customer name/email/link mismatch');
+poundCheck($transport->customer['metadata']===$params['metadata']&&$transport->customerKeys===['Idempotency-Key: wc-customer-v1-'.$order['public_id']],'Customer metadata/idempotency mismatch');
 poundCheck($params['payment_intent_data']['receipt_email']===$order['email'],'Admin test receipt email changed');
 poundCheck($params['metadata']===['wc_order'=>$order['public_id'],'admin_payment_test'=>'pound','original_total_pence'=>'5499']&&$params['payment_intent_data']['metadata']===$params['metadata'],'Admin test metadata changed');
 poundCheck(count($params['line_items'])===1&&$params['line_items'][0]['price_data']['unit_amount']===100&&$params['line_items'][0]['quantity']===1,'Stripe charge differs from £1');

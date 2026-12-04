@@ -43,15 +43,18 @@ function wc_start_payment(PDO $db,array $order): array {
         $lines=[['price_data'=>['currency'=>'gbp','unit_amount'=>100,'product_data'=>['name'=>'Admin payment test — not a customer order']],'quantity'=>1]];
         $metadata+=['admin_payment_test'=>'pound','original_total_pence'=>(string)$test['original_total_pence']];
     }
-    $intentData=['metadata'=>$metadata, 'receipt_email'=>$order['email'], 'description'=>($test?'ADMIN £1 TEST - ':'').'BFD Order No.'.$order['public_id'].' - '.$order['customer_name']];
+    $intentData=['metadata'=>$metadata, 'receipt_email'=>$order['email'], 'description'=>($test?'ADMIN £1 TEST - ':'').'BFD Order No.'.$order['public_id']];
     if(isset($details['deliveries'])){
         $destinations=array_values(array_filter($details['deliveries'],static fn($group)=>$group['method']==='delivery'));
         if(count($destinations)===1){$a=$destinations[0]['address'];$intentData['shipping']=['name'=>mb_substr(implode(', ',$destinations[0]['recipients']),0,200),'phone'=>$order['phone'],'address'=>['line1'=>$a['address1'],'line2'=>implode(', ',array_filter([$a['address2'],$a['address3']])),'city'=>$a['town'],'postal_code'=>$a['postcode'],'country'=>'GB']];}
     }elseif($details['method']==='delivery'){
         $intentData['shipping']=['name'=>($details['recipient_name']??'')?:$order['customer_name'],'phone'=>$order['phone'],'address'=>['line1'=>$details['address1'],'line2'=>$details['address2'],'city'=>$details['town'],'postal_code'=>$details['postcode'],'country'=>'GB']];
     }
+    $customer=wc_stripe()->customers->create([
+        'name'=>$order['customer_name'],'email'=>$order['email'],'metadata'=>$metadata,
+    ],['idempotency_key'=>'wc-customer-v1-'.$order['public_id']]);
     $session=wc_stripe()->checkout->sessions->create([
-        'mode'=>'payment','ui_mode'=>'elements','locale'=>'en-GB','phone_number_collection'=>['enabled'=>true],'allowed_payment_method_types'=>['card'],'line_items'=>$lines,'customer_email'=>$order['email'],
+        'mode'=>'payment','ui_mode'=>'elements','locale'=>'en-GB','phone_number_collection'=>['enabled'=>true],'allowed_payment_method_types'=>['card'],'line_items'=>$lines,'customer'=>$customer->id,
         'client_reference_id'=>$order['public_id'],'metadata'=>$metadata,
         'payment_intent_data'=>$intentData,
         'return_url'=>wc_url('/purchase.php?order='.$order['public_id'].'&session_id={CHECKOUT_SESSION_ID}')

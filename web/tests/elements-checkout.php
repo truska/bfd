@@ -16,7 +16,14 @@ wc_cart_query($conn,"INSERT INTO wc_order_items (order_id,product_id,product_nam
 wc_stripe();
 $transport=new class implements \Stripe\HttpClient\ClientInterface {
     public array $created=[];
+    public array $customer=[];
+    public array $customerKeys=[];
     public function request($method,$url,$headers,$params,$hasFile,$apiMode='v1',$maxNetworkRetries=null){
+        if(str_ends_with($url,'/customers')){
+            $this->customer=$params;
+            $this->customerKeys=array_values(array_filter($headers,static fn($header)=>stripos($header,'Idempotency-Key:')===0));
+            return [json_encode(['id'=>'cus_test_elements','object'=>'customer','name'=>$params['name'],'email'=>$params['email']]),200,[]];
+        }
         if(!str_ends_with($url,'/checkout/sessions'))throw new RuntimeException('Unexpected Stripe call');
         $this->created=$params;
         return [json_encode(['id'=>'cs_test_elements_contract','object'=>'checkout.session','livemode'=>false,'client_secret'=>'cs_test_elements_contract_secret_test','ui_mode'=>'elements','status'=>'open']),200,[]];
@@ -34,9 +41,10 @@ if(($argv[1]??'')==='--stripe-test-api'){
 }else{
     $p=$transport->created;
     if($p['ui_mode']!=='elements'||isset($p['success_url'])||isset($p['cancel_url'])||!isset($p['return_url']))throw new RuntimeException('Wrong UI or redirect parameters');
-    if($p['customer_email']!==$order['email']||$p['payment_intent_data']['shipping']['name']!=='Test Recipient'||$p['payment_intent_data']['receipt_email']!==$order['email'])throw new RuntimeException('Contact/delivery mismatch');
-    if($p['payment_intent_data']['description']!=='BFD Order No.'.$order['public_id'].' - '.$order['customer_name'])throw new RuntimeException('Incorrect payment description');
+    if($p['customer']!=='cus_test_elements'||isset($p['customer_email'])||$transport->customer['name']!==$order['customer_name']||$transport->customer['email']!==$order['email']||$p['payment_intent_data']['shipping']['name']!=='Test Recipient'||$p['payment_intent_data']['receipt_email']!==$order['email'])throw new RuntimeException('Contact/delivery mismatch');
+    if($p['payment_intent_data']['description']!=='BFD Order No.'.$order['public_id'])throw new RuntimeException('Incorrect payment description');
     if($p['metadata']!==['wc_order'=>$order['public_id']]||$p['payment_intent_data']['metadata']!==$p['metadata'])throw new RuntimeException('Order metadata changed');
+    if($transport->customer['metadata']!==$p['metadata']||$transport->customerKeys!==['Idempotency-Key: wc-customer-v1-'.$order['public_id']])throw new RuntimeException('Customer metadata/idempotency mismatch');
     if(count($p['line_items'])!==2||$p['line_items'][1]['price_data']['unit_amount']!==500)throw new RuntimeException('Incorrect line items');
     echo "PASS Elements Session contract, customer and recipient separation, delivery totals and local session persistence\n";
 }
