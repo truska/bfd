@@ -35,7 +35,7 @@ foreach(wc_items($conn,(int)$pickerCart['id']) as $saved){if($saved['delivery_js
 </div>
 <dialog class="address-dialog" id="<?=wc_e($pickerDialogId)?>" aria-labelledby="<?=wc_e($pickerDialogId)?>-title" data-manual-dialog>
 <div class="address-dialog-header"><h3 class="h5 mb-0" id="<?=wc_e($pickerDialogId)?>-title">Enter Delivery Address</h3><button class="btn-close" type="button" aria-label="Close manual address entry" data-cancel-manual></button></div>
-<div class="address-dialog-body" data-manual-body><p class="alert alert-info small" data-address-lookup-message hidden>Sorry, we could not find your postcode. Please enter it manually below.</p></div>
+<div class="address-dialog-body" data-manual-body><p class="alert alert-info small" data-address-lookup-message hidden>Sorry, we could not find your postcode. Please enter your address below.</p></div>
 <div class="address-dialog-footer"><button type="button" class="btn btn-outline-secondary" data-cancel-manual>Cancel</button><button type="button" class="btn btn-primary" data-save-manual>Save Address</button></div>
 </dialog>
 </div>
