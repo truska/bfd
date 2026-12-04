@@ -6,7 +6,7 @@ ini_set('session.save_path',sys_get_temp_dir());
 require_once dirname(__DIR__,2).'/private/commerce/bootstrap.php';
 function poundCheck(bool $ok,string $message):void{if(!$ok)throw new RuntimeException($message);}
 function poundReject(callable $call):void{try{$call();}catch(InvalidArgumentException $e){return;}throw new RuntimeException('Unauthorized test checkout accepted');}
-foreach(['wc_settings','wc_admin_users','wc_admin_sessions','wc_carts','wc_orders','wc_order_items','wc_payments','wc_audit_log','wc_login_attempts','wc_mail_outbox','wc_refunds'] as $table){
+foreach(['wc_settings','wc_admin_users','wc_admin_sessions','wc_carts','wc_orders','wc_order_checkout_history','wc_sales_orders','wc_order_items','wc_payments','wc_audit_log','wc_login_attempts','wc_mail_outbox','wc_refunds'] as $table){
     $schema=$conn->query('SHOW CREATE TABLE `'.$table.'`')->fetch(PDO::FETCH_NUM)[1];
     $schema=implode("\n",array_filter(explode("\n",$schema),fn($line)=>!preg_match('/^\s*CONSTRAINT/',$line)));
     $schema=preg_replace('/,\n\)/',"\n)",$schema);
@@ -57,7 +57,7 @@ poundCheck($params['payment_intent_data']['description']==='ADMIN £1 TEST - BFD
 poundCheck($params['customer']==='cus_test_pound'&&!isset($params['customer_email'])&&$transport->customer['name']===$order['customer_name']&&$transport->customer['email']===$order['email'],'Customer name/email/link mismatch');
 poundCheck($transport->customer['metadata']===$params['metadata']&&$transport->customerKeys===['Idempotency-Key: wc-customer-v1-'.$order['public_id']],'Customer metadata/idempotency mismatch');
 poundCheck($params['payment_intent_data']['receipt_email']===$order['email'],'Admin test receipt email changed');
-poundCheck($params['metadata']===['wc_order'=>$order['public_id'],'admin_payment_test'=>'pound','original_total_pence'=>'5499']&&$params['payment_intent_data']['metadata']===$params['metadata'],'Admin test metadata changed');
+poundCheck($params['metadata']===['wc_order'=>$order['public_id'],'wc_order_reference'=>wc_order_reference(wc_with_order_reference($conn,$order)),'admin_payment_test'=>'pound','original_total_pence'=>'5499']&&$params['payment_intent_data']['metadata']===$params['metadata'],'Admin test metadata changed');
 poundCheck(count($params['line_items'])===1&&$params['line_items'][0]['price_data']['unit_amount']===100&&$params['line_items'][0]['quantity']===1,'Stripe charge differs from £1');
 poundCheck($params['metadata']['admin_payment_test']==='pound'&&$params['payment_intent_data']['metadata']['original_total_pence']==='5499','Stripe test metadata missing');
 poundCheck((int)$conn->query('SELECT amount_pence FROM wc_payments')->fetchColumn()===100,'Payment snapshot incorrect');
@@ -65,7 +65,7 @@ $order=wc_cart_query($conn,'SELECT * FROM wc_orders WHERE id=?',[$id])->fetch(PD
 wc_cart_query($conn,"UPDATE wc_settings SET value_json='false' WHERE name='checkout.admin_pound_test'");
 poundReject(fn()=>wc_start_payment($conn,$order));
 // Existing paid £1 tests must still reconcile after testing is switched off.
-$paid=['id'=>'cs_test_pound','livemode'=>false,'payment_status'=>'paid','amount_total'=>100,'currency'=>'gbp','payment_intent'=>'pi_pound_test','metadata'=>['wc_order'=>$order['public_id']]];
+$paid=['id'=>'cs_test_pound','livemode'=>false,'payment_status'=>'paid','amount_total'=>100,'currency'=>'gbp','payment_intent'=>'pi_pound_test','metadata'=>['wc_order'=>$order['public_id'],'wc_order_reference'=>wc_order_reference(wc_with_order_reference($conn,$order))]];
 wc_mark_paid($conn,$paid);wc_mark_paid($conn,$paid);
 poundCheck($conn->query('SELECT status FROM wc_orders')->fetchColumn()==='paid','£1 payment did not reconcile');
 poundCheck((int)$conn->query('SELECT COUNT(*) FROM wc_mail_outbox')->fetchColumn()===1,'Receipt duplicated');

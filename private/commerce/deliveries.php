@@ -114,7 +114,7 @@ function wc_prepare_grouped_order(PDO $db,array $cart,array $input): array {
             if($quote['unit_pence']!==(int)$item['unit_pence'])throw new InvalidArgumentException('A price has changed. Please update that item before paying.');
         }
         $existing=wc_cart_query($db,'SELECT * FROM wc_orders WHERE cart_id=? AND cart_version=?',[$cart['id'],$cart['version']])->fetch(PDO::FETCH_ASSOC);
-        if($existing){if($existing['delivery_json']!==wc_json($details))throw new InvalidArgumentException('Your checkout details have changed. Please reload checkout.');$db->commit();return $existing;}
+        if($existing){if(!wc_checkout_pending_matches($existing,$details,wc_order_test_payment($existing)!==null))throw new InvalidArgumentException('Your checkout details have changed. Please reload checkout.');$db->commit();return wc_with_order_reference($db,$existing);}
         $subtotal=wc_cart_subtotal($items);$shipping=array_sum(array_column($details['deliveries'],'shipping_pence'));$public=bin2hex(random_bytes(16));
         wc_cart_query($db,'INSERT INTO wc_orders (public_id,cart_id,cart_version,currency,email,customer_name,phone,delivery_json,subtotal_pence,shipping_pence,total_pence) VALUES (?,?,?,?,?,?,?,?,?,?,?)',[$public,$cart['id'],$cart['version'],$cart['currency'],$details['email'],$details['name'],$details['phone'],wc_json($details),$subtotal,$shipping,$subtotal+$shipping]);$orderId=(int)$db->lastInsertId();
         foreach($details['deliveries'] as $group){foreach($group['items'] as $reference){
@@ -123,7 +123,8 @@ function wc_prepare_grouped_order(PDO $db,array $cart,array $input): array {
             $snapshot=['line_instructions'=>$lineAddress['instructions']??'','recipient_name'=>$lineAddress['recipient_name']??'','key'=>$group['key'],'address'=>$group['address'],'method'=>$group['method'],'date'=>$group['date'],'instructions'=>$group['instructions']];
             wc_cart_query($db,'INSERT INTO wc_order_items (order_id,product_id,product_name,quantity,unit_pence,postcode,delivery_date,attributes_json,delivery_json) VALUES (?,?,?,?,?,?,?,?,?)',[$orderId,$item['product_id'],$item['product_name'],$item['quantity'],$item['unit_pence'],$item['postcode'],$item['delivery_date'],$item['attributes_json'],wc_json($snapshot)]);
         }}
-        $db->commit();return wc_cart_query($db,'SELECT * FROM wc_orders WHERE id=?',[$orderId])->fetch(PDO::FETCH_ASSOC);
+        wc_checkout_link_successor($db,$orderId);
+        $db->commit();return wc_with_order_reference($db,wc_cart_query($db,'SELECT * FROM wc_orders WHERE id=?',[$orderId])->fetch(PDO::FETCH_ASSOC));
     }catch(Throwable $error){if($db->inTransaction())$db->rollBack();throw $error;}
 }
 function wc_delivery_instructions(PDO $db,array $cart,string $key,string $instructions): void {

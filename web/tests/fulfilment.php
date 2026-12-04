@@ -6,7 +6,7 @@ if(!function_exists('wc_order_deliveries'))require dirname(__DIR__,2).'/private/
 require_once dirname(__DIR__,2).'/private/commerce/delivery-note-view.php';
 function jobCheck(bool $ok,string $message):void{if(!$ok)throw new RuntimeException($message);}
 function jobReject(callable $call):void{try{$call();}catch(InvalidArgumentException $e){return;}throw new LogicException('Invalid job operation accepted');}
-foreach(['wc_orders','wc_order_items','wc_admin_users','wc_admin_roles','wc_audit_log'] as $table){
+foreach(['wc_orders','wc_order_checkout_history','wc_sales_orders','wc_order_items','wc_admin_users','wc_admin_roles','wc_audit_log'] as $table){
  $schema=$conn->query('SHOW CREATE TABLE `'.$table.'`')->fetch(PDO::FETCH_NUM)[1];
  $schema=implode("\n",array_filter(explode("\n",$schema),fn($line)=>!preg_match('/^\s*CONSTRAINT/',$line)));
  $schema=preg_replace('/,\n\)/',"\n)",$schema);$conn->exec(preg_replace('/^CREATE TABLE/','CREATE TEMPORARY TABLE',$schema,1));

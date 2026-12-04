@@ -13,12 +13,14 @@ try{
     $pending=wc_cart_query($conn,"SELECT * FROM wc_orders WHERE cart_id=? AND cart_version=? AND status='pending'",[$cart['id'],$cart['version']])->fetch(PDO::FETCH_ASSOC);
     if($pending){
         $replace=!wc_checkout_pending_matches($pending,$details,wc_checkout_test_payment_active($conn));
+        $replaceReason=$replace?wc_checkout_replacement_reason($pending,$details,wc_checkout_test_payment_active($conn)):'session_replaced';
         if($pending['stripe_session_id']){
             $existing=wc_stripe()->checkout->sessions->retrieve($pending['stripe_session_id']);
             if($existing->payment_status==='paid'){wc_mark_paid($conn,$existing->toArray());echo wc_json(['redirect'=>wc_url('/purchase.php?order='.$pending['public_id'])]);exit;}
+            if(!$replace&&$existing->status==='expired')$replaceReason='session_expired';
             $replace=$replace||$existing->status!=='open'||$existing->ui_mode!=='elements';
         }
-        if($replace){wc_cancel_pending($conn,(int)$cart['id']);$cart=wc_current_cart($conn);}
+        if($replace){wc_cancel_pending($conn,(int)$cart['id'],$replaceReason);$cart=wc_current_cart($conn);}
     }
     $order=wc_prepare_order($conn,$cart,$details);
     $order=wc_checkout_apply_test_payment($conn,$order);

@@ -40,7 +40,7 @@ foreach(['filestore','media'] as $dir){
   if($file->getFilename()==='.htaccess')$add(substr($file->getPathname(),strlen($root)+1));
  }
 }
-foreach(['branding.php','cart.php','database-functions.php','date-time.php','dbcon.php','search-indexing.php','storefront-policy.php','site.example.php'] as $name)$add('private/'.$name);
+foreach(['branding.php','cart.php','database-functions.php','date-time.php','dbcon.php','order-reference.php','search-indexing.php','storefront-policy.php','site.example.php'] as $name)$add('private/'.$name);
 foreach(['catalogue','commerce','mail'] as $dir){
  foreach(glob($root.'/private/'.$dir.'/*.php') as $path){
   if(basename($path)!=='config.php')$add('private/'.$dir.'/'.basename($path));

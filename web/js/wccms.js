@@ -44,7 +44,11 @@ document.querySelectorAll('[data-cms-table]').forEach(table => {
         all.indeterminate = selected > 0 && selected < rows.length;
         all.disabled = rows.length === 0;
         buttons.forEach(button => { button.disabled = rows.length === 0; });
-        rows.forEach(row => row.closest('tr').classList.toggle('cms-row-selected', row.checked));
+        rows.forEach(row => {
+            const group = row.closest('[data-cms-row-group]');
+            const lines = group ? group.querySelectorAll('tr') : [row.closest('tr')];
+            lines.forEach(line => line.classList.toggle('cms-row-selected', row.checked));
+        });
         if (count) count.textContent = selected ? ` · ${selected} Selected on This Page` : '';
     };
     all.addEventListener('change', () => {rows.forEach(row => {row.checked = all.checked;}); update();});

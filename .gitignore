@@ -151,6 +151,10 @@
 !/private/commerce/admin-email-auth.php
 !/private/commerce/auth.php
 !/private/commerce/bootstrap.php
+!/private/commerce/checkout-history-schema.php
+!/private/commerce/checkout-history-view.php
+!/private/commerce/checkout-history.md
+!/private/commerce/checkout-history.php
 !/private/commerce/checkout-maintenance.php
 !/private/commerce/cms-session.php
 !/private/commerce/cms-view.php
@@ -165,6 +169,7 @@
 !/private/commerce/install.php
 !/private/commerce/logs.php
 !/private/commerce/migrate-admin-auth.php
+!/private/commerce/migrate-checkout-history.php
 !/private/commerce/migrate-deliveries.php
 !/private/commerce/migrate-financial.php
 !/private/commerce/migrate-fulfilment.php
@@ -173,6 +178,8 @@
 !/private/commerce/payments.php
 !/private/commerce/receipt-access.php
 !/private/commerce/receipt-company.php
+!/private/commerce/reconcile-checkout-history.php
+!/private/commerce/sales-order-schema.php
 !/private/commerce/schema.php
 !/private/commerce/store.php
 !/private/commerce/vendor/stripe-php/.claude/CLAUDE.md
@@ -1372,6 +1379,7 @@
 !/private/mail/vendor/phpmailer/src/PHPMailer.php
 !/private/mail/vendor/phpmailer/src/SMTP.php
 !/private/mail/worker.php
+!/private/order-reference.php
 !/private/search-indexing.php
 !/private/site.example.php
 !/private/storefront-policy.php
@@ -1549,6 +1557,7 @@
 !/web/tests/cart-service.php
 !/web/tests/catalogue.php
 !/web/tests/checkout-addresses.php
+!/web/tests/checkout-history.php
 !/web/tests/checkout-maintenance.php
 !/web/tests/cms-logs.php
 !/web/tests/commerce.php

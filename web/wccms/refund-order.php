@@ -5,6 +5,7 @@ wc_admin_require($conn,'orders.view');
 $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
 $order=$id?wc_cart_query($conn,'SELECT * FROM wc_orders WHERE id=?',[$id])->fetch(PDO::FETCH_ASSOC):false;
 if(!$order){http_response_code(404);exit('Order not found.');}
+$order=wc_with_order_reference($conn,$order);
 $refunds=wc_cart_query($conn,'SELECT * FROM wc_refunds WHERE order_id=? ORDER BY id DESC',[$order['id']])->fetchAll(PDO::FETCH_ASSOC);
 $reserved=array_sum(array_map(static fn($refund)=>in_array($refund['status'],['failed','canceled'],true)?0:(int)$refund['amount_pence'],$refunds));
 $remaining=max(0,(int)$order['total_pence']-$reserved);
@@ -30,7 +31,7 @@ wc_page_start('Refund Order',true);
 ?>
 <div class="d-flex gap-2 mb-4"><a class="btn btn-sm btn-outline-secondary" href="/wccms/orders.php">Back to Orders</a><a class="btn btn-sm btn-outline-secondary" href="order.php?id=<?=(int)$order['id']?>">View Order</a></div>
 <div class="card" style="max-width:700px"><div class="card-body p-4">
-<h2 class="h5">Full or Partial Refund</h2><p class="order-reference"><?=wc_e($order['public_id'])?></p><p>Customer: <strong><?=wc_e($order['customer_name'])?></strong></p>
+<h2 class="h5">Full or Partial Refund</h2><p class="order-reference"><?=wc_e(wc_order_reference($order))?></p><p>Customer: <strong><?=wc_e($order['customer_name'])?></strong></p>
 <div class="d-flex gap-4 flex-wrap mb-4"><span>Order Total: <strong>£<?=wc_cart_decimal((int)$order['total_pence'])?></strong></span><span>Refunded: <strong>£<?=wc_cart_decimal((int)$order['refunded_pence'])?></strong></span><span>Available: <strong>£<?=wc_cart_decimal($remaining)?></strong></span></div>
 <?php if(in_array($order['status'],['paid','partially_refunded'],true)&&$remaining>0): ?>
 <form method="post"><?php wc_form_token('admin'); ?><div class="mb-3"><label class="form-label" for="refund-amount">Amount (£)</label><input id="refund-amount" class="form-control" type="number" name="amount" min="0.01" max="<?=wc_cart_decimal($remaining)?>" step="0.01" required value="<?=wc_cart_decimal($remaining)?>"></div><div class="mb-3"><label class="form-label" for="refund-reason">Reason</label><textarea id="refund-reason" class="form-control" name="reason" maxlength="500" required></textarea></div><button class="btn btn-outline-danger">Review Refund</button></form>

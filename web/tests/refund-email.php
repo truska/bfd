@@ -5,7 +5,7 @@ define('WC_MAIL_TEST_MODE',true);ini_set('session.save_path',sys_get_temp_dir())
 require_once dirname(__DIR__,2).'/private/commerce/bootstrap.php';
 function refundMailCheck(bool $ok,string $why):void{if(!$ok)throw new RuntimeException($why);}
 function refundMailReject(callable $call):void{try{$call();}catch(InvalidArgumentException $e){return;}throw new LogicException('Unconfirmed refund email accepted');}
-foreach(['wc_orders','wc_refunds','wc_mail_outbox','wc_audit_log','wc_webhook_events','wc_admin_roles','wc_admin_users'] as $table){
+foreach(['wc_orders','wc_order_checkout_history','wc_sales_orders','wc_refunds','wc_mail_outbox','wc_audit_log','wc_webhook_events','wc_admin_roles','wc_admin_users'] as $table){
  $schema=$conn->query('SHOW CREATE TABLE `'.$table.'`')->fetch(PDO::FETCH_NUM)[1];$schema=implode("\n",array_filter(explode("\n",$schema),fn($line)=>!preg_match('/^\s*CONSTRAINT/',$line)));$schema=preg_replace('/,\n\)/',"\n)",$schema);$conn->exec(preg_replace('/^CREATE TABLE/','CREATE TEMPORARY TABLE',$schema,1));
 }
 wc_cart_query($conn,"INSERT INTO wc_admin_roles (code,label,level,permissions_json) VALUES ('owner','Owner',100,'[\"orders.refund\"]')");

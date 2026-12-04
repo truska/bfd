@@ -5,9 +5,9 @@ function wc_mail_receipt_body(array $order,array $items,string $receiptUrl): arr
     $details=json_decode($order['delivery_json'],true,512,JSON_THROW_ON_ERROR);
     $paid=wc_local_date($order['paid_at']??$order['created_at']);
     $billing=isset($details['billing_country'])?array_filter([$details['billing_address1']??'',$details['billing_address2']??'',$details['billing_town']??'',$details['billing_state']??'',$details['billing_postcode']??'',$details['billing_country']]):['Not recorded for this order.'];
-    $text="Payment Receipt\nOrder: ".$order['public_id']."\nPaid: ".$paid."\n\nCardholder’s Details\n".$order['customer_name']."\n".$order['email']."\n".$order['phone']."\nBilling Address:\n".implode("\n",$billing)."\n\nPayment Summary\n";
+    $text="Payment Receipt\nOrder: ".wc_order_reference($order)."\nPaid: ".$paid."\n\nCardholder’s Details\n".$order['customer_name']."\n".$order['email']."\n".$order['phone']."\nBilling Address:\n".implode("\n",$billing)."\n\nPayment Summary\n";
     $left='<h2 style="font-size:17px;margin:0 0 12px">Cardholder’s Details</h2><p style="margin:0 0 12px">'.$e($order['customer_name']).'<br>'.$e($order['email']).'<br>'.$e($order['phone']).'</p><p style="margin:0"><strong>Billing Address</strong><br>'.implode('<br>',array_map($e,$billing)).'</p>';
-    $right='<h2 style="font-size:17px;margin:0 0 12px">Payment Summary</h2><p style="font-size:13px;overflow-wrap:anywhere;margin:0 0 12px"><strong>Order:</strong> '.$e($order['public_id']).'<br><strong>Paid:</strong> '.$e($paid).'</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">';
+    $right='<h2 style="font-size:17px;margin:0 0 12px">Payment Summary</h2><p style="font-size:13px;overflow-wrap:anywhere;margin:0 0 12px"><strong>Order:</strong> '.$e(wc_order_reference($order)).'<br><strong>Paid:</strong> '.$e($paid).'</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">';
     $totals=['Items'=>$order['subtotal_pence'],'Carriage Cost'=>$order['shipping_pence']];
     $test=$details['_admin_test_payment']??null;
     if(is_array($test)&&($test['amount_pence']??null)===100){

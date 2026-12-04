@@ -4,7 +4,7 @@ define('WC_MAIL_TEST_MODE',true);define('WC_DELIVERY_TEST_MODE',true);
 require_once dirname(__DIR__,2).'/private/commerce/bootstrap.php';
 function deliveryCheck(bool $value,string $message):void{if(!$value)throw new RuntimeException($message);}
 function deliveryReject(callable $call):void{try{$call();}catch(InvalidArgumentException $error){return;}throw new RuntimeException('Invalid delivery accepted.');}
-foreach(['wc_settings','wc_carts','wc_cart_items','wc_orders','wc_order_items','wc_payments','wc_mail_outbox','wc_audit_log','wc_login_attempts'] as $table){
+foreach(['wc_settings','wc_carts','wc_cart_items','wc_orders','wc_order_checkout_history','wc_sales_orders','wc_order_items','wc_payments','wc_mail_outbox','wc_audit_log','wc_login_attempts'] as $table){
     $schema=$conn->query('SHOW CREATE TABLE `'.$table.'`')->fetch(PDO::FETCH_NUM)[1];$schema=implode("\n",array_filter(explode("\n",$schema),static fn($line)=>!preg_match('/^\s*CONSTRAINT/',$line)));$schema=preg_replace('/,\n\)/',"\n)",$schema);$conn->exec(preg_replace('/^CREATE TABLE/','CREATE TEMPORARY TABLE',$schema,1));
 }
 wc_cart_query($conn,"INSERT INTO wc_settings (site_key,name,value_json) VALUES ('bfd','delivery.fixed_fee_pence','499')");

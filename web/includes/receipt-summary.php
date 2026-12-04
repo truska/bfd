@@ -16,7 +16,7 @@ $receiptGroups=$details['deliveries']??[['key'=>'legacy','method'=>$details['met
 $billing=isset($details['billing_country'])?array_filter([$details['billing_address1']??'',$details['billing_address2']??'',$details['billing_town']??'',$details['billing_state']??'',$details['billing_postcode']??'',$details['billing_country']]):['Not recorded for this order.'];
 echo implode('<br>',array_map('wc_e',$billing)); ?></address>
 <hr><h2 class="h5">Payment Summary</h2>
-<p class="small">Order reference:<br><strong class="order-reference"><?=wc_e($order['public_id'])?></strong></p>
+<p class="small">Order reference:<br><strong class="order-reference"><?=wc_e(wc_order_reference($order))?></strong></p>
 <p class="small">Status: <strong><?=wc_e(ucwords(str_replace('_',' ',$order['status'])))?></strong><?php if($order['paid_at']): ?><br>Paid: <?=wc_e(wc_local_date($order['paid_at']))?><?php endif; ?></p>
 <dl class="row mb-0"><dt class="col-7 fw-normal">Items</dt><dd class="col-5 text-end">£<?=wc_cart_decimal((int)$order['subtotal_pence'])?></dd><dt class="col-7 fw-normal">Carriage Cost</dt><dd class="col-5 text-end">£<?=wc_cart_decimal((int)$order['shipping_pence'])?></dd><?php if($test=wc_order_test_payment($order)): ?><dt class="col-7 fw-normal">Admin Test Adjustment</dt><dd class="col-5 text-end">−£<?=wc_cart_decimal($test['original_total_pence']-100)?></dd><?php endif; ?><dt class="col-7"><?=$order['status']==='pending'?'Total':'Total Paid'?></dt><dd class="col-5 text-end fw-bold">£<?=wc_cart_decimal((int)$order['total_pence'])?></dd>
 <?php if((int)$order['refunded_pence']>0): ?><dt class="col-7 fw-normal">Refunded</dt><dd class="col-5 text-end">£<?=wc_cart_decimal((int)$order['refunded_pence'])?></dd><?php endif; ?></dl>

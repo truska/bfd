@@ -6,7 +6,7 @@ function wc_delivery_note(array $order,array $group,array $job=[]): void {
     $recipients=array_filter($group['recipients']??[]);
     ?>
 <article class="delivery-note" data-delivery-note="<?=wc_e($group['key'])?>">
-<header class="note-heading"><div><p class="note-brand">Flowers by Reids</p><h2>Picking / <?=$title?> Note</h2></div><div class="note-reference"><strong>Job <?=(int)$group['number']?></strong><br>Order <?=wc_e($order['public_id'])?><br>Placed <?=wc_e(wc_local_date($order['created_at']))?></div></header>
+<header class="note-heading"><div><p class="note-brand">Flowers by Reids</p><h2>Picking / <?=$title?> Note</h2></div><div class="note-reference"><strong>Job <?=(int)$group['number']?></strong><br>Order <?=wc_e(wc_order_reference($order))?><br>Placed <?=wc_e(wc_local_date($order['created_at']))?></div></header>
 <?php if(wc_order_test_payment($order)): ?><p class="note-warning">ADMIN PAYMENT TEST — NOT A CUSTOMER ORDER</p><?php endif; ?>
 <?php if($order['status']==='refunded'): ?><p class="note-warning">FULLY REFUNDED ORDER — CHECK BEFORE FULFILMENT</p><?php endif; ?>
 <div class="note-columns"><section><h3>Buyer / Ordered By</h3><p><strong><?=wc_e($order['customer_name'])?></strong><br><?=wc_e($order['phone'])?><br><?=wc_e($order['email'])?></p><?php $billing=array_filter([$details['billing_address1']??'',$details['billing_address2']??'',$details['billing_town']??'',$details['billing_state']??'',$details['billing_postcode']??'',$details['billing_country']??'']);if($billing): ?><p class="note-small">Billing: <?=wc_e(implode(', ',$billing))?></p><?php endif; ?></section>

@@ -5,6 +5,7 @@ $admin=wc_admin_require($conn,'orders.view');
 $id=filter_var($_GET['order']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
 $order=$id?wc_cart_query($conn,'SELECT * FROM wc_orders WHERE id=?',[$id])->fetch(PDO::FETCH_ASSOC):false;
 if(!$order){http_response_code(404);exit('Order not found.');}
+$order=wc_with_order_reference($conn,$order);
 if(!in_array($order['status'],['paid','partially_refunded','refunded'],true)){http_response_code(409);exit('Delivery notes are available after payment is confirmed.');}
 if(!wc_fulfilment_ready($conn)){http_response_code(503);wc_page_start('Delivery Notes',true);echo '<p class="alert alert-warning">Delivery job tracking needs its database update before notes can be printed.</p>';wc_page_end();exit;}
 $items=wc_cart_query($conn,'SELECT * FROM wc_order_items WHERE order_id=? ORDER BY id',[$id])->fetchAll(PDO::FETCH_ASSOC);
@@ -26,7 +27,7 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
 }
 $jobs=wc_order_jobs($conn,$id);
 if($selected!=='')$groups=array_values(array_filter($groups,static fn($group)=>$group['key']===$selected));
-wc_page_start('Print Delivery Notes',true);
+wc_page_start('Delivery Notes — '.wc_order_reference($order).($selected!==''?' — Job '.$groups[0]['number']:''),true);
 ?>
 <link rel="stylesheet" href="/css/delivery-notes.css?v=1">
 <div class="note-toolbar"><a class="btn btn-outline-secondary" href="order.php?id=<?=$id?>">Back to Order</a><button class="btn btn-primary" type="button" data-print-delivery-notes>Print <?=count($groups)>1?'All Delivery Notes':'Delivery Note'?></button><?php if($selected!==''): ?><a class="btn btn-outline-secondary" href="?order=<?=$id?>">All Deliveries for This Order</a><?php endif; ?></div>

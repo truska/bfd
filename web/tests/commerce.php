@@ -7,7 +7,7 @@ ini_set('session.save_path',sys_get_temp_dir());
 require_once dirname(__DIR__,2).'/private/commerce/bootstrap.php';
 function verify(bool $condition,string $message): void {if(!$condition)throw new RuntimeException($message);}
 function invalid(callable $call): void {try{$call();}catch(InvalidArgumentException $error){return;}throw new RuntimeException('Invalid input accepted');}
-$tables=['wc_mail_outbox','wc_carts','wc_cart_items','wc_orders','wc_order_items','wc_payments','wc_admin_users','wc_refunds','wc_audit_log','wc_webhook_events','wc_login_attempts'];
+$tables=['wc_mail_outbox','wc_carts','wc_cart_items','wc_orders','wc_order_checkout_history','wc_sales_orders','wc_order_items','wc_payments','wc_admin_users','wc_refunds','wc_audit_log','wc_webhook_events','wc_login_attempts'];
 foreach($tables as $table){
     $schema=$conn->query('SHOW CREATE TABLE `'.$table.'`')->fetch(PDO::FETCH_NUM)[1];
     $schema=implode("\n",array_filter(explode("\n",$schema),static fn($line)=>!preg_match('/^\s*CONSTRAINT/',$line)));

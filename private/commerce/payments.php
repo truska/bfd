@@ -5,16 +5,23 @@ function wc_stripe(): \Stripe\StripeClient {
     if($config['mode']!=='test'||!str_starts_with($config['stripe_secret_key'],'sk_test_')){throw new RuntimeException('This development system permits test payments only.');}
     static $client;return $client??=new \Stripe\StripeClient(['api_key'=>$config['stripe_secret_key'],'max_network_retries'=>2]);
 }
-function wc_cancel_pending(PDO $db,int $cartId): void {
+function wc_cancel_pending(PDO $db,int $cartId,string $reason='basket_updated'): void {
+    if(!isset(wc_checkout_reasons()[$reason]))throw new InvalidArgumentException('Unknown cancellation reason.');
     $orders=wc_cart_query($db,"SELECT * FROM wc_orders WHERE cart_id=? AND status='pending'",[$cartId])->fetchAll(PDO::FETCH_ASSOC);
     foreach($orders as $order){
-        if($order['stripe_session_id']){
-            $session=wc_stripe()->checkout->sessions->retrieve($order['stripe_session_id']);
-            if($session->payment_status==='paid'){wc_mark_paid($db,$session->toArray());throw new InvalidArgumentException('This basket has already been paid. Please start a new basket.');}
-            if($session->status==='open'){wc_stripe()->checkout->sessions->expire($session->id,[],['idempotency_key'=>'expire-'.$order['public_id']]);}
-        }
-        wc_cart_query($db,"UPDATE wc_orders SET status='cancelled' WHERE id=? AND status='pending'",[$order['id']]);
-        wc_cart_query($db,'UPDATE wc_carts SET version=version+1 WHERE id=?',[$cartId]);
+        $session=$order['stripe_session_id']?wc_stripe()->checkout->sessions->retrieve($order['stripe_session_id']):null;
+        if($session&&$session->payment_status==='paid'){wc_mark_paid($db,$session->toArray());throw new InvalidArgumentException('This basket has already been paid. Please start a new basket.');}
+        $db->beginTransaction();
+        try{
+            $locked=wc_cart_query($db,'SELECT * FROM wc_orders WHERE id=? FOR UPDATE',[$order['id']])->fetch(PDO::FETCH_ASSOC);
+            if($locked&&$locked['status']==='pending'){
+                // Hold the row until the reason commits so Stripe's expiry webhook
+                // cannot race in and mislabel a deliberate replacement as a timeout.
+                if($session&&$session->status==='open')wc_stripe()->checkout->sessions->expire($session->id,[],['idempotency_key'=>'expire-'.$order['public_id']]);
+                wc_checkout_record_cancellation($db,$locked,$reason);
+            }
+            $db->commit();
+        }catch(Throwable $error){if($db->inTransaction())$db->rollBack();throw $error;}
     }
 }
 function wc_start_payment(PDO $db,array $order): array {
@@ -38,12 +45,13 @@ function wc_start_payment(PDO $db,array $order): array {
     if(isset($details['deliveries'])){
         foreach($details['deliveries'] as $index=>$group)if($group['shipping_pence']>0)$lines[]=['price_data'=>['currency'=>$order['currency'],'unit_amount'=>(int)$group['shipping_pence'],'product_data'=>['name'=>'Delivery '.($index+1).' — '.$group['address']['postcode'].' — '.wc_local_date($group['date'],false)]],'quantity'=>1];
     }elseif((int)$order['shipping_pence']>0){$lines[]=['price_data'=>['currency'=>$order['currency'],'unit_amount'=>(int)$order['shipping_pence'],'product_data'=>['name'=>'Delivery']],'quantity'=>1];}
-    $metadata=['wc_order'=>$order['public_id']];
+    $reference=wc_order_reference(wc_with_order_reference($db,$order));
+    $metadata=['wc_order'=>$order['public_id'],'wc_order_reference'=>$reference];
     if($test){
         $lines=[['price_data'=>['currency'=>'gbp','unit_amount'=>100,'product_data'=>['name'=>'Admin payment test — not a customer order']],'quantity'=>1]];
         $metadata+=['admin_payment_test'=>'pound','original_total_pence'=>(string)$test['original_total_pence']];
     }
-    $intentData=['metadata'=>$metadata, 'receipt_email'=>$order['email'], 'description'=>($test?'ADMIN £1 TEST - ':'').'BFD Order No.'.$order['public_id']];
+    $intentData=['metadata'=>$metadata, 'receipt_email'=>$order['email'], 'description'=>($test?'ADMIN £1 TEST - ':'').'BFD Order No.'.$reference];
     if(isset($details['deliveries'])){
         $destinations=array_values(array_filter($details['deliveries'],static fn($group)=>$group['method']==='delivery'));
         if(count($destinations)===1){$a=$destinations[0]['address'];$intentData['shipping']=['name'=>mb_substr(implode(', ',$destinations[0]['recipients']),0,200),'phone'=>$order['phone'],'address'=>['line1'=>$a['address1'],'line2'=>implode(', ',array_filter([$a['address2'],$a['address3']])),'city'=>$a['town'],'postal_code'=>$a['postcode'],'country'=>'GB']];}
@@ -143,10 +151,9 @@ function wc_process_event(PDO $db,array $event): void {
             if($paymentId&&!empty($object['balance_transaction']))wc_sync_payment_fee($db,(int)$paymentId);
         }
         elseif($event['type']==='charge.refunded'){foreach($object['refunds']['data']??[] as $refund){wc_sync_refund($db,$refund);}}
+        elseif($event['type']==='payment_intent.payment_failed')wc_checkout_payment_failed($db,$object,$event['id'],(int)($event['created']??0));
         elseif(in_array($event['type'],['checkout.session.expired','checkout.session.async_payment_failed'],true)){
-            wc_cart_query($db,"UPDATE wc_orders SET status='cancelled' WHERE stripe_session_id=? AND status='pending'",[$object['id']]);
-            wc_cart_query($db,"UPDATE wc_payments SET status=? WHERE stripe_session_id=? AND status='pending'",[$event['type']==='checkout.session.expired'?'expired':'failed',$object['id']]);
-            wc_cart_query($db,"UPDATE wc_carts c INNER JOIN wc_orders o ON o.cart_id=c.id SET c.version=c.version+1 WHERE o.stripe_session_id=? AND c.version=o.cart_version",[$object['id']]);
+            wc_checkout_session_closed($db,$object,$event['type']==='checkout.session.expired'?'session_expired':'payment_failed');
         }
         wc_cart_query($db,"UPDATE wc_webhook_events SET status='processed',processed_at=NOW() WHERE event_id=?",[$event['id']]);$db->commit();
     }catch(Throwable $error){$db->rollBack();throw $error;}

@@ -2,7 +2,7 @@
 // Isolated session contract test: temporary tables and a fake Stripe HTTP client.
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require_once dirname(__DIR__,2).'/private/commerce/bootstrap.php';
-foreach(['wc_orders','wc_order_items','wc_payments','wc_audit_log','wc_login_attempts'] as $table){
+foreach(['wc_orders','wc_order_checkout_history','wc_sales_orders','wc_order_items','wc_payments','wc_audit_log','wc_login_attempts'] as $table){
     $schema=$conn->query('SHOW CREATE TABLE `'.$table.'`')->fetch(PDO::FETCH_NUM)[1];
     $schema=implode("\n",array_filter(explode("\n",$schema),static fn($line)=>!preg_match('/^\s*CONSTRAINT/',$line)));
     $schema=preg_replace('/,\n\)/',"\n)",$schema);
@@ -43,7 +43,7 @@ if(($argv[1]??'')==='--stripe-test-api'){
     if($p['ui_mode']!=='elements'||isset($p['success_url'])||isset($p['cancel_url'])||!isset($p['return_url']))throw new RuntimeException('Wrong UI or redirect parameters');
     if($p['customer']!=='cus_test_elements'||isset($p['customer_email'])||$transport->customer['name']!==$order['customer_name']||$transport->customer['email']!==$order['email']||$p['payment_intent_data']['shipping']['name']!=='Test Recipient'||$p['payment_intent_data']['receipt_email']!==$order['email'])throw new RuntimeException('Contact/delivery mismatch');
     if($p['payment_intent_data']['description']!=='BFD Order No.'.$order['public_id'])throw new RuntimeException('Incorrect payment description');
-    if($p['metadata']!==['wc_order'=>$order['public_id']]||$p['payment_intent_data']['metadata']!==$p['metadata'])throw new RuntimeException('Order metadata changed');
+    if($p['metadata']!==['wc_order'=>$order['public_id'],'wc_order_reference'=>wc_order_reference(wc_with_order_reference($conn,$order))]||$p['payment_intent_data']['metadata']!==$p['metadata'])throw new RuntimeException('Order metadata changed');
     if($transport->customer['metadata']!==$p['metadata']||$transport->customerKeys!==['Idempotency-Key: wc-customer-v1-'.$order['public_id']])throw new RuntimeException('Customer metadata/idempotency mismatch');
     if(count($p['line_items'])!==2||$p['line_items'][1]['price_data']['unit_amount']!==500)throw new RuntimeException('Incorrect line items');
     echo "PASS Elements Session contract, customer and recipient separation, delivery totals and local session persistence\n";

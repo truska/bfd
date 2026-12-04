@@ -74,3 +74,12 @@
 .cms-page-heading .cms-heading-with-detail{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25em .75em}
 .cms-heading-with-detail .cms-heading-label{font-weight:400}
 .cms-heading-with-detail .cms-heading-detail{font-weight:600;overflow-wrap:anywhere;min-width:0}
+
+/* Keep each order's searchable details and action toolbar together. */
+.cms-orders-table{min-width:1100px}
+.cms-page .cms-orders-table .cms-table-filter{min-width:90px}
+.cms-page .cms-orders-table .cms-order-data>td{border-bottom:0;padding-bottom:7px}
+.cms-page .cms-orders-table .cms-order-actions>td{padding-top:0;padding-bottom:12px;border-bottom:2px solid #dce3e9}
+.cms-order-actions-bar{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px}
+.cms-page .cms-orders-table .cms-order-group:nth-of-type(odd)>tr>*{--bs-table-bg:#f6f8fa}
+.cms-page .cms-orders-table .cms-order-group>tr.cms-row-selected>*{--bs-table-bg:#eee5ed}

@@ -18,6 +18,7 @@ if($order['status']==='pending'&&$order['stripe_session_id']){
     try{wc_mark_paid($conn,wc_stripe()->checkout->sessions->retrieve($order['stripe_session_id'])->toArray());$order=wc_cart_query($conn,'SELECT * FROM wc_orders WHERE id=?',[$order['id']])->fetch(PDO::FETCH_ASSOC);}
     catch(Throwable $error){error_log('Payment confirmation lookup failed: '.$error->getCode());}
 }
+$order=wc_with_order_reference($conn,$order);
 $GLOBALS['wc_receipt_print']=true;
 wc_page_start(in_array($order['status'],['paid','partially_refunded','refunded'],true)?'Thank you for your order':'Payment confirmation');
 require __DIR__.'/includes/receipt-summary.php';

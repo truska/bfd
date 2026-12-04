@@ -44,7 +44,7 @@ try {
     migrationCheck($calls===2,'Incomplete migration retried automatically');
     migrationReject(fn()=>wc_migration_main(['migrate.php','--apply']));
     migrationReject(fn()=>wc_migration_main(['migrate.php','--invalid']));
-    $real=wc_migration_manifest();migrationCheck(count($real)===10,'Migration manifest incomplete');
+    $real=wc_migration_manifest();migrationCheck(count($real)===11,'Migration manifest incomplete');
     migrationCheck($real===wc_migration_manifest(),'Manifest checksums unstable');
 } finally { ob_end_clean(); }
 echo "PASS migration ledger first apply/no-op repeat, checksum drift, unknown/incomplete migration rejection, stop-on-failure, explicit credentials and cross-connection locking (temporary tables; no migration scripts executed).\n";

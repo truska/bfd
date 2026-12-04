@@ -11,4 +11,5 @@ return [
     '008-gallery-details' => ['script'=>'catalogue/migrate-gallery-details.php'],
     '009-gallery-metadata' => ['script'=>'catalogue/backfill-gallery-metadata.php'],
     '010-fulfilment' => ['script'=>'commerce/migrate-fulfilment.php','dependencies'=>['commerce/fulfilment-schema.php']],
+    '011-checkout-history' => ['script'=>'commerce/migrate-checkout-history.php','dependencies'=>['commerce/checkout-history-schema.php','commerce/sales-order-schema.php']],
 ];
