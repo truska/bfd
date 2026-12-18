@@ -152,6 +152,7 @@
 !/private/commerce/TEST-PRODUCT.md
 !/private/commerce/admin-email-auth.php
 !/private/commerce/auth.php
+!/private/commerce/basket-activity-ip-schema.php
 !/private/commerce/basket-activity-schema.php
 !/private/commerce/basket-activity-view.php
 !/private/commerce/basket-activity-worker.php
@@ -174,6 +175,7 @@
 !/private/commerce/install.php
 !/private/commerce/logs.php
 !/private/commerce/migrate-admin-auth.php
+!/private/commerce/migrate-basket-activity-ip.php
 !/private/commerce/migrate-basket-activity.php
 !/private/commerce/migrate-checkout-history.php
 !/private/commerce/migrate-deliveries.php

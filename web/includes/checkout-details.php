@@ -6,7 +6,7 @@ $separate=($values['separate_delivery']??(!empty($values['address1'])?'1':'0'))=
 $billingCountry=$values['billing_country']??'GB';
 ?>
 <h2 class="h5">Your Contact Details</h2>
-<p class="small text-muted">We save your name and contact details as you complete these fields, so we can help if checkout fails. Basket activity is retained for 90 days. Card details go directly to Stripe.</p>
+<p class="small text-muted">We save your name and contact details as you complete these fields, so we can help if checkout fails. Basket activity, including IP addresses, is retained for 90 days. Card details go directly to Stripe.</p>
 <?php foreach(['name'=>['Your Full Name','billing name','text',200],'email'=>['Email Address','email','email',254],'phone'=>['Telephone','tel','tel',40]] as $key=>$field): ?>
 <label class="form-label" for="checkout-<?=$key?>"><?=$field[0]?></label><input class="form-control mb-3" id="checkout-<?=$key?>" name="<?=$key?>" type="<?=$field[2]?>" autocomplete="<?=$field[1]?>" required maxlength="<?=$field[3]?>" value="<?=wc_e($values[$key]??'')?>">
 <?php endforeach; ?>

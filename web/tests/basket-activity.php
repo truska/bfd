@@ -6,6 +6,8 @@ require_once dirname(__DIR__,2).'/private/commerce/bootstrap.php';
 require_once dirname(__DIR__,2).'/private/commerce/basket-activity-view.php';
 foreach(require dirname(__DIR__,2).'/private/commerce/basket-activity-schema.php' as $schema)$conn->exec(str_replace('CREATE TABLE IF NOT EXISTS','CREATE TEMPORARY TABLE',$schema));
 session_write_close();
+require_once dirname(__DIR__,2).'/private/commerce/basket-activity-ip-schema.php';
+wc_activity_ip_migrate($conn);wc_activity_ip_migrate($conn);
 // Exercises real basket mutations and verified payment webhooks with isolated commerce tables and mocked Stripe.
 ob_start();require __DIR__.'/commerce.php';$commerceResult=ob_get_clean();
 if(session_status()!==PHP_SESSION_ACTIVE)session_start();
@@ -44,6 +46,26 @@ activityCheck($removed['item']['product_name']==='Removed Test'&&$removed['item'
 $before=(int)$conn->query('SELECT COUNT(*) FROM wc_basket_events')->fetchColumn();
 $conn->beginTransaction();wc_activity_record($conn,$testId,'checkout_started');activityCheck($conn->inTransaction(),'Logger committed outer transaction');$conn->rollBack();
 activityCheck((int)$conn->query('SELECT COUNT(*) FROM wc_basket_events')->fetchColumn()===$before,'Rolled-back activity persisted');
+// Validated peer IPs, historical matching and non-customer webhook/worker exclusion.
+activityCheck(wc_activity_normalize_ip('2001:0db8:0000::1')==='2001:db8::1','IPv6 normalization failed');
+foreach(['not-an-ip','192.0.2.1, 198.51.100.2','<script>','192.0.2.1:80'] as $badIp)activityCheck(wc_activity_normalize_ip($badIp)===null,'Malformed IP accepted');
+activityCheck(wc_activity_visitor_ip(['REMOTE_ADDR'=>'192.0.2.10','HTTP_X_FORWARDED_FOR'=>'203.0.113.99'], $realToken,hash('sha256',$realToken))==='192.0.2.10','Forwarded header trusted');
+activityCheck(wc_activity_visitor_ip(['REMOTE_ADDR'=>'192.0.2.10'],null,hash('sha256',$realToken))===null,'Webhook peer treated as visitor');
+$_SERVER['REMOTE_ADDR']='192.0.2.10';$_COOKIE['wc_basket']=$realToken;
+wc_activity_record($conn,$testId,'checkout_started');
+$_SERVER['REMOTE_ADDR']='198.51.100.20';wc_activity_record($conn,$testId,'checkout_started');
+$ipSummary=wc_cart_query($conn,'SELECT first_ip,last_ip FROM wc_basket_activity WHERE cart_id=?',[$testId])->fetch();
+activityCheck($ipSummary===['first_ip'=>'192.0.2.10','last_ip'=>'198.51.100.20'],'First/last IP not retained');
+unset($_COOKIE['wc_basket']);$sameNetworkCart=wc_current_cart($conn);$_SERVER['REMOTE_ADDR']='192.0.2.10';wc_activity_record($conn,(int)$sameNetworkCart['id'],'checkout_started');
+$related=wc_activity_list($conn,['ip'=>'192.0.2.10','tests'=>'1']);
+activityCheck($related['count']===2,'Same-network baskets or previous IP not searchable');
+$_COOKIE['wc_basket']=$realToken;$_SERVER['REMOTE_ADDR']='203.0.113.55';
+// The other basket's cookie cannot overwrite this basket's visitor IP.
+wc_activity_record($conn,(int)$sameNetworkCart['id'],'payment_failed',['code'=>'test_decline']);
+activityCheck(wc_cart_query($conn,'SELECT last_ip FROM wc_basket_activity WHERE cart_id=?',[$sameNetworkCart['id']])->fetchColumn()==='192.0.2.10','Unowned peer overwrote visitor IP');
+activityCheck(wc_activity_list($conn,['ip'=>"' OR 1=1 --",'tests'=>'1'])['count']===0,'Unsafe IP filter accepted');
+activityCheck(wc_activity_list($conn,['ip'=>'198.51.100.20','tests'=>'1'])['count']===1,'Exact IP filter failed');
+unset($_SERVER['REMOTE_ADDR']);
 // Pagination, escaped search values, tests excluded by default and paid precedence.
 for($i=1000;$i<1025;$i++)wc_cart_query($conn,"INSERT INTO wc_basket_activity (cart_id,first_at,last_at,last_event,products,snapshot_json,is_test) VALUES (?,UTC_TIMESTAMP(),UTC_TIMESTAMP(),'item_added','Needle','[]',0)",[$i]);
 $list=wc_activity_list($conn,['products'=>'Needle','sort'=>'buyer;DROP TABLE products']);activityCheck($list['count']===25&&count($list['rows'])===20&&$list['sort']==='last','Filtering/pagination/sort allowlist failed');
@@ -65,7 +87,7 @@ $link=static fn(array $changes)=>'?'.http_build_query($changes);
 ob_start();require dirname(__DIR__).'/includes/cms-basket-activity.php';$html=ob_get_clean();
 activityCheck(!str_contains($html,'<script>unsafe-marker')&&!str_contains($html,'<img src=x'),'Unescaped contact/item metadata in CMS');
 activityCheck(substr_count($html,'data-cms-select="all"')===2&&substr_count($html,'data-select-row')===20,'Selection controls/pagination absent');
-file_put_contents('/tmp/bfd-basket-activity-preview.html','<!doctype html><html><head><link rel="stylesheet" href="/assets/vendor/bootstrap/5.3.9/bootstrap.min.css"><link rel="stylesheet" href="/css/wccms.css"></head><body><main class="p-3">'.$html.'</main><script src="/js/wccms.js"></script></body></html>');
+file_put_contents('/tmp/bfd-basket-activity-preview.html','<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/vendor/bootstrap/5.3.9/bootstrap.min.css"><link rel="stylesheet" href="/css/wccms.css"></head><body><main class="p-3">'.$html.'</main><script src="/js/wccms.js"></script></body></html>');
 // A missing diagnostics table must not prevent the caller committing its work.
 $conn->exec('DROP TEMPORARY TABLE wc_basket_events');
 // Shadow the real table with an intentionally incompatible temporary table.

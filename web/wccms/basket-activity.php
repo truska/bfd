@@ -12,7 +12,7 @@ if(isset($_GET['view'])){
     if(!$detail){http_response_code(404);exit('Basket activity not found.');}
     $n=(int)wc_cart_query($conn,'SELECT COUNT(*) FROM wc_basket_events WHERE cart_id=? AND created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 90 DAY)',[$id])->fetchColumn();
     $eventPages=max(1,(int)ceil($n/20));$eventPage=min($eventPages,max(1,(int)($_GET['event_page']??1)));
-    $events=wc_cart_query($conn,'SELECT id,event_code,source,details_json,created_at FROM wc_basket_events WHERE cart_id=? AND created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 90 DAY) ORDER BY id DESC LIMIT 20 OFFSET '.(($eventPage-1)*20),[$id])->fetchAll();
+    $events=wc_cart_query($conn,'SELECT id,event_code,source,details_json,created_at,ip_address FROM wc_basket_events WHERE cart_id=? AND created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 90 DAY) ORDER BY id DESC LIMIT 20 OFFSET '.(($eventPage-1)*20),[$id])->fetchAll();
     $attempts=wc_cart_query($conn,'SELECT id,public_id,status,created_at FROM wc_orders WHERE cart_id=? ORDER BY id DESC',[$id])->fetchAll();
 }
 $today=wc_activity_today($conn,$log['tests']);

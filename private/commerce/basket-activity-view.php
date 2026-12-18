@@ -4,7 +4,7 @@ function wc_activity_status_sql(): string {
 }
 function wc_activity_statuses(): array {return ['active'=>'Active','checkout'=>'Checkout Started','payment'=>'Payment Started','paid'=>'Paid','paused'=>'Checkout Paused','failed'=>'Failed Attempt','closed'=>'Checkout Closed','emptied'=>'Emptied','inactive'=>'Inactive'];}
 function wc_activity_columns(): array {
-    return ['basket'=>['Basket','a.cart_id','number'],'first'=>['First Activity','a.first_at','date'],'last'=>['Last Activity','a.last_at','date'],'buyer'=>['Buyer','a.buyer_name','text'],'email'=>['Email','a.buyer_email','text'],'phone'=>['Telephone','a.buyer_phone','text'],'products'=>['Products','a.products','text'],'status'=>['Stage',wc_activity_status_sql(),'status'],'value'=>['Items Value','a.total_pence','money'],'errors'=>['Errors','a.error_count','number']];
+    return ['basket'=>['Basket','a.cart_id','number'],'first'=>['First Activity','a.first_at','date'],'last'=>['Last Activity','a.last_at','date'],'buyer'=>['Buyer','a.buyer_name','text'],'email'=>['Email','a.buyer_email','text'],'phone'=>['Telephone','a.buyer_phone','text'],'ip'=>['IP Address','a.last_ip','ip'],'products'=>['Products','a.products','text'],'status'=>['Stage',wc_activity_status_sql(),'status'],'value'=>['Items Value','a.total_pence','money'],'errors'=>['Errors','a.error_count','number']];
 }
 function wc_activity_list(PDO $db,array $input): array {
     $get=static fn($k)=>is_string($input[$k]??null)?mb_substr(trim($input[$k]),0,200):'';
@@ -15,7 +15,12 @@ function wc_activity_list(PDO $db,array $input): array {
     if(!$tests)$where[]='a.is_test=0';if($onlyErrors)$where[]='a.error_count>0';
     foreach($columns as $key=>[$label,$sql,$type]){
         $v=$get($key);$filters[$key]=$v;if($v==='')continue;
-        if($type==='date'){$bounds=wc_local_day_bounds($v);if($bounds){$where[]=$sql.'>=? AND '.$sql.'<?';array_push($params,...$bounds);}else{$where[]='1=0';$errors[]=$label.': use DD/MM/YYYY.';}}
+        if($type==='ip'){
+            $ip=wc_activity_normalize_ip($v);
+            if($ip===null){$where[]='1=0';$errors[]='Enter a complete IPv4 or IPv6 address.';}
+            else{$where[]="EXISTS (SELECT 1 FROM wc_basket_events ip_event WHERE ip_event.cart_id=a.cart_id AND ip_event.ip_address=? AND ip_event.created_at>=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 90 DAY))";$params[]=$ip;$filters[$key]=$ip;}
+        }
+        elseif($type==='date'){$bounds=wc_local_day_bounds($v);if($bounds){$where[]=$sql.'>=? AND '.$sql.'<?';array_push($params,...$bounds);}else{$where[]='1=0';$errors[]=$label.': use DD/MM/YYYY.';}}
         elseif($type==='number'){if(ctype_digit($v)){$where[]=$sql.'=?';$params[]=$v;}else{$where[]='1=0';$errors[]=$label.': use a whole number.';}}
         elseif($type==='money'){if(preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D',$v)){$where[]=$sql.'=?';$params[]=wc_cart_money($v);}else{$where[]='1=0';$errors[]='Enter an amount in pounds.';}}
         elseif($type==='status'){if(isset(wc_activity_statuses()[$v])){$where[]='('.$sql.')=?';$params[]=$v;}else $where[]='1=0';}
@@ -30,7 +35,7 @@ function wc_activity_cell(string $key,array $row): string {
     if($key==='first'||$key==='last')return wc_local_date($row[$key.'_at']);
     if($key==='status')return wc_activity_statuses()[$row['status']]??$row['status'];
     if($key==='value')return '£'.wc_cart_decimal((int)$row['total_pence']);
-    $field=['basket'=>'cart_id','buyer'=>'buyer_name','email'=>'buyer_email','phone'=>'buyer_phone','errors'=>'error_count'][$key]??$key;
+    $field=['basket'=>'cart_id','buyer'=>'buyer_name','email'=>'buyer_email','phone'=>'buyer_phone','ip'=>'last_ip','errors'=>'error_count'][$key]??$key;
     return (string)(($row[$field]??'')!==''?$row[$field]:'—');
 }
 function wc_activity_today(PDO $db,bool $tests): array {

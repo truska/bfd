@@ -69,3 +69,31 @@ and total server/network outages cannot reliably report themselves. Latest draft
 are unverified customer input; they are not paid orders or marketing permission.
 Independent Stripe-to-order reconciliation/automatic alerts are a separate next
 step; this first version links activity to existing orders and verified webhooks.
+
+## IP cross-reference
+
+Migration 013-basket-activity-ip adds first_ip/last_ip to the summary and
+ip_address to each event, plus lookup indexes. Migration 012 stays unchanged.
+Apply migration 013 after 012 on other environments. It is idempotent and does
+not guess or backfill historical addresses.
+
+New owned customer requests record validated, normalized IPv4/IPv6 REMOTE_ADDR.
+The request must carry a basket cookie matching that basket's stored token hash.
+Webhook/worker peers and another basket's cookie cannot supply the visitor IP.
+Request-body IP values and forwarded headers are ignored; trusted proxy handling,
+if required, belongs in the web-server configuration. The captured value is the
+server-observed peer address, which may be a proxy if the server isn't configured
+to restore client addresses from a trusted upstream.
+
+The overview shows the latest address. Exact IP filtering searches all retained
+events, including earlier addresses. Timeline addresses and the magnifier action
+open matching baskets, including admin tests. Related orders remain linked via
+their basket; no orders or customers are merged automatically. Shared networks,
+VPNs, mobile networks and address reassignment make IP matching a clue rather
+than proof of identity. Email/telephone and timestamps provide further context.
+
+IP metadata uses the existing orders.view permission and 90-day activity cleanup.
+The customer field notice now explicitly mentions IP addresses. Earlier activity
+has blank IPs until a new owned request is recorded. Tests cover IPv4/IPv6,
+invalid addresses, spoofed headers, cookie ownership, changed/historic addresses,
+matching separate baskets, webhook exclusion and migration repeatability.

@@ -4,6 +4,16 @@ function wc_activity_events(): array {
     return ['buy_attempt'=>'Buy Attempt','buy_rejected'=>'Buy Validation Failed','item_added'=>'Item Added','item_updated'=>'Item Updated','item_removed'=>'Item Removed','notes_updated'=>'Delivery Notes Updated','basket_viewed'=>'Basket Viewed','contact_completed'=>'Buyer Field Completed','checkout_started'=>'Checkout Started','checkout_paused'=>'Checkout Paused','checkout_invalid'=>'Checkout Validation Failed','payment_started'=>'Payment Session Started','payment_ready'=>'Payment Form Ready','pay_clicked'=>'Pay Clicked','payment_error'=>'Payment Error','payment_failed'=>'Payment Declined','payment_confirmed'=>'Payment Confirmed','checkout_closed'=>'Checkout Closed','browser_error'=>'Browser Error','validation_failed'=>'Form Validation Failed','address_error'=>'Address Lookup Failed','server_error'=>'Server Error'];
 }
 function wc_activity_enabled(): bool {return PHP_SAPI!=='cli'||(defined('WC_ACTIVITY_TEST_MODE')&&WC_ACTIVITY_TEST_MODE);}
+function wc_activity_normalize_ip(mixed $value): ?string {
+    if(!is_string($value)||!filter_var($value,FILTER_VALIDATE_IP))return null;
+    return inet_ntop(inet_pton($value))?:null;
+}
+/** Only a request owning this basket can supply a visitor IP. Webhook/worker peers are excluded. */
+function wc_activity_visitor_ip(array $server,mixed $token,string $expectedHash): ?string {
+    if(!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token)||!hash_equals($expectedHash,hash('sha256',$token)))return null;
+    // Forwarded headers and request fields are never accepted as an IP source.
+    return wc_activity_normalize_ip($server['REMOTE_ADDR']??null);
+}
 function wc_activity_item(array $row): array {
     $safe=[];
     foreach(['id','product_id','quantity','unit_pence'] as $key)$safe[$key]=(int)($row[$key]??0);
@@ -43,15 +53,16 @@ function wc_activity_record(PDO $db,int $cartId,string $event,array $details=[],
         if($contact!==null){$cleanContact=[];foreach(['name','email','phone'] as $field)if(array_key_exists($field,$contact))$cleanContact['buyer_'.$field]=wc_activity_contact($field,$contact[$field]);}
         if($own)$db->beginTransaction();else $db->exec('SAVEPOINT wc_activity_write');$started=true;
         // Same lock order as basket mutations: cart, then activity summary.
-        wc_cart_query($db,'SELECT id FROM wc_carts WHERE id=? FOR UPDATE',[$cartId]);
+        $activityCart=wc_cart_query($db,'SELECT id,token_hash FROM wc_carts WHERE id=? FOR UPDATE',[$cartId])->fetch();
+        $requestIp=wc_activity_visitor_ip($_SERVER,$_COOKIE['wc_basket']??null,(string)($activityCart['token_hash']??''));
         $items=array_map('wc_activity_item',wc_items($db,$cartId));
         $isTest=count(array_filter($items,static fn($i)=>$i['product_id']===44))>0||($details['product_id']??0)==44||($details['item']['product_id']??0)==44||!empty($_SESSION['wc_checkout_admin_bypass']['pound_test']);
         wc_cart_query($db,"INSERT IGNORE INTO wc_basket_activity (cart_id,first_at,last_at,last_event,products,snapshot_json,is_test) VALUES (?,UTC_TIMESTAMP(),UTC_TIMESTAMP(),?,'','[]',?)",[$cartId,$event,(int)$isTest]);
         $previous=wc_cart_query($db,'SELECT * FROM wc_basket_activity WHERE cart_id=? FOR UPDATE',[$cartId])->fetch();
         // Suppress duplicate blur/change/autofill captures without copying contact values into every event.
         $changed=false;if($cleanContact!==null)foreach($cleanContact as $field=>$value)if($previous[$field]!==$value)$changed=true;
-        if($contact!==null&&!$changed){if($own)$db->commit();else $db->exec('RELEASE SAVEPOINT wc_activity_write');return true;}
-        $insert=wc_cart_query($db,'INSERT IGNORE INTO wc_basket_events (cart_id,event_key,event_code,source,details_json,created_at) VALUES (?,?,?,?,?,UTC_TIMESTAMP())',[$cartId,$key??bin2hex(random_bytes(16)),$event,$source==='browser'?'browser':'server',wc_json($safe+['items'=>$items])]);
+        if($contact!==null&&!$changed&&($requestIp===null||$requestIp===$previous['last_ip'])){if($own)$db->commit();else $db->exec('RELEASE SAVEPOINT wc_activity_write');return true;}
+        $insert=wc_cart_query($db,'INSERT IGNORE INTO wc_basket_events (cart_id,event_key,event_code,source,details_json,created_at,ip_address) VALUES (?,?,?,?,?,UTC_TIMESTAMP(),?)',[$cartId,$key??bin2hex(random_bytes(16)),$event,$source==='browser'?'browser':'server',wc_json($safe+['items'=>$items]),$requestIp]);
         if($insert->rowCount()){
             $errors=['buy_rejected','checkout_invalid','payment_error','payment_failed','browser_error','validation_failed','address_error','server_error'];
             $isError=in_array($event,$errors,true);
@@ -62,8 +73,8 @@ function wc_activity_record(PDO $db,int $cartId,string $event,array $details=[],
             if(isset($safe['item']['product_name']))$names[]=$safe['item']['product_name'];
             foreach(array_unique($names) as $name)if($name!==''&&!str_contains($products,$name))$products.=($products!==''?', ':'').$name;
             $products=mb_substr($products,0,16000);
-            $sets='last_at=UTC_TIMESTAMP(),last_event=?,last_stage=?,error_count=error_count+?,last_error=?,item_count=?,total_pence=?,products=?,snapshot_json=?,is_test=GREATEST(is_test,?)';
-            $params=[$event,$stage,(int)$isError,$isError?($safe['code']??$event):$previous['last_error'],array_sum(array_column($items,'quantity')),wc_cart_subtotal($items),$products,wc_json($items),(int)$isTest];
+            $sets='last_at=UTC_TIMESTAMP(),last_event=?,last_stage=?,error_count=error_count+?,last_error=?,item_count=?,total_pence=?,products=?,snapshot_json=?,is_test=GREATEST(is_test,?),first_ip=COALESCE(first_ip,?),last_ip=COALESCE(?,last_ip)';
+            $params=[$event,$stage,(int)$isError,$isError?($safe['code']??$event):$previous['last_error'],array_sum(array_column($items,'quantity')),wc_cart_subtotal($items),$products,wc_json($items),(int)$isTest,$requestIp,$requestIp];
             foreach($cleanContact??[] as $field=>$value){$sets.=','.$field.'=?';$params[]=$value;}
             $params[]=$cartId;wc_cart_query($db,'UPDATE wc_basket_activity SET '.$sets.' WHERE cart_id=?',$params);
         }
