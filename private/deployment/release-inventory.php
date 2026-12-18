@@ -13,11 +13,11 @@ $tree = static function(string $relative,array $extensions) use ($root,$add): vo
         if($file->isFile() && (in_array(strtolower($file->getExtension()),$extensions,true) || in_array(strtoupper($file->getFilename()),['LICENSE','COPYING','NOTICE','VERSION'],true))) $add(substr($file->getPathname(),strlen($root)+1));
     }
 };
-foreach(['.htaccess','robots.txt','inside.php','address-lookup.php','cart-add.php','cart.php','checkout-session.php','checkout.php','purchase.php','stripe-webhook.php'] as $name)$add('web/'.$name);
+foreach(['.htaccess','robots.txt','inside.php','address-lookup.php','cart-add.php','basket-activity.php','cart.php','checkout-session.php','checkout.php','purchase.php','stripe-webhook.php'] as $name)$add('web/'.$name);
 $includes=[
  'address-picker.php','banner-large.php','banner-specials-bottom.php','banner-standard.php',
  'cart-deliveries.php','cart-delivery-item.php','checkout-buyer.php','checkout-details.php',
- 'cms-logs.php','cms-logs-table.php','cms-product-editor.php','contact-form.php','contacthandler.php','content-contact.php',
+ 'cms-basket-activity.php','cms-logs.php','cms-logs-table.php','cms-product-editor.php','contact-form.php','contacthandler.php','content-contact.php',
  'content-product-grid.php','content-quick-buys.php','content-section-grid.php','content-shop-text.php',
  'content-terms-text.php','content-text-full-width.php','content-text-top-ocassions.php',
  'controller.php','custom-css.php','development-banner.php','footer-code.php','footer.php',

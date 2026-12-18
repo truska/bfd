@@ -135,6 +135,6 @@ function wc_delivery_instructions(PDO $db,array $cart,string $key,string $instru
         $items=wc_items($db,(int)$cart['id']);$found=null;foreach(wc_delivery_groups($db,$items,false) as $group)if($group['key']===$key&&$group['method']==='delivery'&&$group['address'])$found=$group;
         if(!$found)throw new InvalidArgumentException('Delivery group not found.');
         foreach($found['items'] as $reference){$item=current(array_filter($items,static fn($row)=>(int)$row['id']===$reference['id']));$address=json_decode($item['delivery_json'],true);$address['shared_instructions']=trim($instructions);wc_cart_query($db,'UPDATE wc_cart_items SET delivery_json=? WHERE id=? AND cart_id=?',[wc_json($address),$reference['id'],$cart['id']]);}
-        wc_cart_query($db,'UPDATE wc_carts SET version=version+1 WHERE id=?',[$cart['id']]);$db->commit();
+        wc_cart_query($db,'UPDATE wc_carts SET version=version+1 WHERE id=?',[$cart['id']]);wc_activity_record($db,(int)$cart['id'],'notes_updated');$db->commit();
     }catch(Throwable $error){if($db->inTransaction())$db->rollBack();throw $error;}
 }

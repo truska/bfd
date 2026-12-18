@@ -10,6 +10,6 @@ foreach(['address_token','delivery_address1','delivery_address2','delivery_addre
 try{
     wc_store_add($conn,$cart,$productId,$input);
     unset($_SESSION['cart_form']);wc_flash('Your item has been added to the basket.','success');wc_redirect('/cart');
-}catch(InvalidArgumentException $error){$_SESSION['cart_form']=['product_id'=>$productId,'error'=>$error->getMessage(),'values'=>$input];}
-catch(Throwable $error){error_log('New basket insert failed ('.get_class($error).', '.$error->getCode().').');$_SESSION['cart_form']=['product_id'=>$productId,'error'=>'We could not add this item. Please try again.','values'=>$input];}
+}catch(InvalidArgumentException $error){wc_activity_record($conn,(int)$cart['id'],'buy_rejected',['product_id'=>$productId,'code'=>wc_activity_validation_code($error)]);$_SESSION['cart_form']=['product_id'=>$productId,'error'=>$error->getMessage(),'values'=>$input];}
+catch(Throwable $error){wc_activity_record($conn,(int)$cart['id'],'server_error',['product_id'=>$productId,'code'=>'basket_add_failed']);error_log('New basket insert failed ('.get_class($error).', '.$error->getCode().').');$_SESSION['cart_form']=['product_id'=>$productId,'error'=>'We could not add this item. Please try again.','values'=>$input];}
 wc_redirect('/product/item/'.$productId);

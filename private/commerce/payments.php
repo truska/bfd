@@ -25,6 +25,7 @@ function wc_cancel_pending(PDO $db,int $cartId,string $reason='basket_updated'):
     }
 }
 function wc_start_payment(PDO $db,array $order): array {
+    if(wc_cart_query($db,'SELECT 1 FROM wc_order_items WHERE order_id=? AND product_id=44 LIMIT 1',[$order['id']])->fetchColumn())wc_test_product_require($db);
     if($order['status']!=='pending'){throw new InvalidArgumentException('This checkout is no longer open. Please return to your basket.');}
     if(wc_config()['stripe_webhook_secret']===''){throw new RuntimeException('Stripe payment notifications are not configured yet.');}
     $test=wc_order_test_payment($order);
@@ -90,6 +91,7 @@ function wc_mark_paid(PDO $db,array $session): void {
             wc_audit($db,null,'payment.confirmed','order',$order['public_id'],['amount_pence'=>(int)$order['total_pence']]);
         }
         wc_cart_query($db,"INSERT INTO wc_payments (order_id,stripe_session_id,stripe_payment_intent,amount_pence,currency,status,livemode) VALUES (?,?,?,?,?,'paid',0) ON DUPLICATE KEY UPDATE stripe_payment_intent=VALUES(stripe_payment_intent),status='paid'",[$order['id'],$session['id'],$intent,$order['total_pence'],$order['currency']]);
+        wc_activity_record($db,(int)$order['cart_id'],'payment_confirmed',['order_id'=>$order['id']],'server','paid_'.(int)$order['id']);
         wc_mail_order_receipt($db,(int)$order['id']);
         if($ownTransaction)$db->commit();
     }catch(Throwable $error){if($ownTransaction&&$db->inTransaction())$db->rollBack();throw $error;}

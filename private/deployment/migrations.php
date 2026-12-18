@@ -12,4 +12,5 @@ return [
     '009-gallery-metadata' => ['script'=>'catalogue/backfill-gallery-metadata.php'],
     '010-fulfilment' => ['script'=>'commerce/migrate-fulfilment.php','dependencies'=>['commerce/fulfilment-schema.php']],
     '011-checkout-history' => ['script'=>'commerce/migrate-checkout-history.php','dependencies'=>['commerce/checkout-history-schema.php','commerce/sales-order-schema.php']],
+    '012-basket-activity' => ['script'=>'commerce/migrate-basket-activity.php','dependencies'=>['commerce/basket-activity-schema.php']],
 ];

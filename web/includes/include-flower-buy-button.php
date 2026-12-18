@@ -20,6 +20,7 @@ $cartExcluded = array_map(static fn($date) => (new DateTimeImmutable($date))->fo
 <?php if ($cartError !== ''): ?>
 <div class="alert alert-danger" role="alert"><?= $escapeCart($cartError) ?></div>
 <?php endif; ?>
+<script src="/js/basket-activity.js?v=1" defer></script>
 <form method="post" action="<?= $escapeCart($baseURL) ?>/cart-add.php" id="product-cart-form" data-base-pence="<?= $cartBasePence ?>" data-excluded-dates="<?= $escapeCart(json_encode($cartExcluded)) ?>">
     <input type="hidden" name="csrf_token" value="<?= $escapeCart(wc_csrf_token()) ?>">
     <input type="hidden" name="product_id" value="<?= (int) $rowproduct['id'] ?>">
@@ -71,6 +72,6 @@ $cartExcluded = array_map(static fn($date) => (new DateTimeImmutable($date))->fo
 </form>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
-<script src="<?= $escapeCart($baseURL) ?>/js/postcode-check.js?v=3"></script>
+<script src="<?= $escapeCart($baseURL) ?>/js/postcode-check.js?v=5"></script>
 <script src="<?= $escapeCart($baseURL) ?>/js/address-picker.js?v=10"></script>
 <script src="<?= $escapeCart($baseURL) ?>/js/product-cart.js?v=3"></script>

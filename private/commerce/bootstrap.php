@@ -26,6 +26,7 @@ require_once __DIR__ . '/payments.php';
 require_once __DIR__ . '/payment-fees.php';
 require_once __DIR__ . '/view.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/test-product.php';
 
 require_once __DIR__.'/admin-email-auth.php';
 
@@ -34,3 +35,5 @@ require_once __DIR__.'/checkout-maintenance.php';
 require_once __DIR__.'/fulfilment.php';
 
 require_once __DIR__.'/checkout-history.php';
+
+require_once __DIR__.'/basket-activity.php';

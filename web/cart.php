@@ -14,11 +14,12 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             wc_store_add($conn,$cart,(int)$item['product_id'],['fulfilment'=>$_POST['fulfilment']??'delivery','quantity'=>$_POST['quantity']??null,'postcode'=>$_POST['postcode']??null,'delivery_date'=>$_POST['delivery_date']??null,'options'=>$_POST['options']??[],'messages'=>$_POST['messages']??[]],$id);
             wc_flash('Your basket has been updated.','success');
         }else{throw new InvalidArgumentException('Unknown basket action.');}
-    }catch(InvalidArgumentException $error){wc_flash($error->getMessage(),'danger');}
-    catch(Throwable $error){error_log('Basket update failed: '.$error->getCode());wc_flash('We could not update your basket. Please try again.','danger');}
+    }catch(InvalidArgumentException $error){wc_activity_record($conn,(int)$cart['id'],'validation_failed',['code'=>wc_activity_validation_code($error)]);wc_flash($error->getMessage(),'danger');}
+    catch(Throwable $error){wc_activity_record($conn,(int)$cart['id'],'server_error',['code'=>'basket_update_failed']);error_log('Basket update failed: '.$error->getCode());wc_flash('We could not update your basket. Please try again.','danger');}
     wc_redirect('/cart');
 }
 $values=$_SESSION['wc_checkout_values']??[];
+if(($_SERVER['REQUEST_METHOD']??'GET')==='GET'&&empty($_SESSION['wc_activity_viewed'][(int)$cart['id']])){wc_activity_record($conn,(int)$cart['id'],'basket_viewed');$_SESSION['wc_activity_viewed'][(int)$cart['id']]=true;}
 $items=wc_items($conn,(int)$cart['id']);wc_page_start('Your basket');
 if(!$items){echo '<p>Your basket is empty.</p><a class="btn btn-primary" href="'.wc_e(wc_url('/flowers-by-reids')).'">Browse flowers</a>';wc_page_end();exit;}
 ?>
@@ -41,5 +42,5 @@ if(!$items){echo '<p>Your basket is empty.</p><a class="btn btn-primary" href="'
 <form method="post" class="mt-3"><?php wc_form_token(); ?><input type="hidden" name="action" value="remove"><input type="hidden" name="item_id" value="<?=(int)$item['id']?>"><button class="btn btn-sm btn-outline-danger">Remove item</button></form>
 </div></article>
 <?php endforeach; ?></div><aside class="col-lg-5"><div class="card summary"><div class="card-body p-4"><h2 class="h4">Basket total</h2><p class="h3 money my-3">£<?=wc_cart_decimal(wc_cart_subtotal($items))?></p><p class="small text-muted">Add your details below, then pay securely on this site.</p><form method="post" action="/checkout.php" data-checkout-details><?php wc_form_token(); include __DIR__.'/includes/checkout-details.php'; ?><p class="fw-semibold">Total: <span data-basket-total data-subtotal="<?=wc_cart_subtotal($items)?>" data-delivery="<?=$delivery?>">£<?=wc_cart_decimal(wc_cart_subtotal($items)+($method==='delivery'?$delivery:0))?></span></p><button class="btn btn-primary w-100">Continue to Payment</button></form><p class="small mt-3 mb-0">Guest checkout — no account required.</p></div></div></aside></div>
-<script src="/js/postcode-check.js?v=1"></script><script src="/js/checkout-details.js?v=2"></script>
+<script src="/js/postcode-check.js?v=5"></script><script src="/js/checkout-details.js?v=2"></script>
 <?php wc_page_end(); ?>

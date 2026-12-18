@@ -11,8 +11,11 @@ function wc_current_cart(PDO $db): array {
 }
 function wc_items(PDO $db, int $cartId): array { return wc_cart_query($db,'SELECT * FROM wc_cart_items WHERE cart_id=? ORDER BY id',[$cartId])->fetchAll(PDO::FETCH_ASSOC); }
 function wc_store_add(PDO $db, array $cart, int $productId, array $input, ?int $itemId = null): int {
+    wc_activity_record($db,(int)($cart['id']??0),'buy_attempt',['product_id'=>$productId,'quantity'=>(int)($input['quantity']??0)]);
     $quote=wc_cart_quote($db,$productId,$input);
     $product=wc_cart_product($db,$productId);
+    $activityUpdating=$itemId!==null;
+    $activityBefore=$activityUpdating?wc_cart_query($db,'SELECT * FROM wc_cart_items WHERE id=? AND cart_id=?',[$itemId,$cart['id']])->fetch():null;
     $fallback=null;
     if($itemId!==null){$raw=wc_cart_query($db,'SELECT delivery_json FROM wc_cart_items WHERE id=? AND cart_id=?',[$itemId,$cart['id']])->fetchColumn();$fallback=$raw?json_decode($raw,true):null;}
     $delivery=wc_multi_delivery()?wc_item_delivery($db,$input,(int)$cart['id'],$fallback):null;
@@ -32,6 +35,7 @@ function wc_store_add(PDO $db, array $cart, int $productId, array $input, ?int $
         }
         if(wc_multi_delivery())wc_cart_query($db,'UPDATE wc_cart_items SET delivery_json=? WHERE id=? AND cart_id=?',[$delivery?wc_json($delivery):null,$itemId,$cart['id']]);
         wc_cart_query($db,'UPDATE wc_carts SET version=version+1 WHERE id=?',[$cart['id']]);
+        wc_activity_record($db,(int)$cart['id'],$activityUpdating?'item_updated':'item_added',['product_id'=>$productId,'item_id'=>$itemId]+($activityBefore?['item'=>$activityBefore]:[]));
         $db->commit();return $itemId;
     }catch(Throwable $error){$db->rollBack();throw $error;}
 }
@@ -40,9 +44,12 @@ function wc_store_remove(PDO $db, array $cart, int $itemId): void {
     $db->beginTransaction();
     try {
         wc_cart_query($db,'SELECT id FROM wc_carts WHERE id=? FOR UPDATE',[$cart['id']]);
+        $activityRemoved=wc_cart_query($db,'SELECT * FROM wc_cart_items WHERE id=? AND cart_id=?',[$itemId,$cart['id']])->fetch();
         $delete=wc_cart_query($db,'DELETE FROM wc_cart_items WHERE id=? AND cart_id=?',[$itemId,$cart['id']]);
         if (!$delete->rowCount()) {throw new InvalidArgumentException('Basket item not found.');}
-        wc_cart_query($db,'UPDATE wc_carts SET version=version+1 WHERE id=?',[$cart['id']]);$db->commit();
+        wc_cart_query($db,'UPDATE wc_carts SET version=version+1 WHERE id=?',[$cart['id']]);
+        wc_activity_record($db,(int)$cart['id'],'item_removed',['item_id'=>$itemId,'item'=>$activityRemoved]);
+        $db->commit();
     }catch(Throwable $error){$db->rollBack();throw $error;}
 }
 function wc_cart_subtotal(array $items): int { return array_sum(array_map(static fn($item)=>(int)$item['unit_pence']*(int)$item['quantity'],$items)); }

@@ -44,6 +44,7 @@ function wc_checkout_record_cancellation(PDO $db,array $order,string $reason): b
     $paymentStatus=match($definition[0]){'expired'=>'expired','payment_failed'=>'failed',default=>'cancelled'};
     wc_cart_query($db,"UPDATE wc_payments SET status=? WHERE order_id=? AND status='pending'",[$paymentStatus,$order['id']]);
     wc_cart_query($db,'UPDATE wc_carts SET version=version+1 WHERE id=? AND version=?',[$order['cart_id'],$order['cart_version']]);
+    wc_activity_record($db,(int)$order['cart_id'],'checkout_closed',['order_id'=>$order['id'],'reason'=>$reason]);
     wc_audit($db,null,'checkout.cancelled','order',$order['public_id'],['cancellation_kind'=>$definition[0],'reason_code'=>$reason]);
     return true;
 }
@@ -74,6 +75,7 @@ function wc_checkout_payment_failed(PDO $db,array $intent,string $eventId,int $c
     $previous=wc_cart_query($db,'SELECT last_payment_failed_at FROM wc_order_checkout_history WHERE order_id=?',[$order['id']])->fetchColumn();
     if($previous!==false&&$previous!==null&&$previous>$when)return;
     wc_cart_query($db,'INSERT INTO wc_order_checkout_history (order_id,last_failure_code,last_decline_code,last_payment_failed_at,last_failure_event_id) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE last_failure_code=VALUES(last_failure_code),last_decline_code=VALUES(last_decline_code),last_payment_failed_at=VALUES(last_payment_failed_at),last_failure_event_id=VALUES(last_failure_event_id)',[$order['id'],$code,$decline,$when,$eventId]);
+    wc_activity_record($db,(int)$order['cart_id'],'payment_failed',['order_id'=>$order['id'],'code'=>$code??'payment_failed'],'server',substr('failed_'.$eventId,0,80));
     wc_audit($db,null,'checkout.payment_failed','order',$order['public_id'],['failure_code'=>$code,'decline_code'=>$decline,'stripe_event_id'=>$eventId]);
 }
 function wc_checkout_histories(PDO $db,array $ids): array {

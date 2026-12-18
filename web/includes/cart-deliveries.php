@@ -16,10 +16,11 @@ if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
                 wc_store_add($conn,$cart,(int)$item['product_id'],$input,$id);wc_flash('Basket updated.','success');
             }else{throw new InvalidArgumentException('Unknown basket action.');}
         }
-    }catch(InvalidArgumentException $error){wc_flash($error->getMessage(),'danger');}
-    catch(Throwable $error){error_log('Delivery basket update failed ('.get_class($error).').');wc_flash('We could not update the basket. Please try again.','danger');}
+    }catch(InvalidArgumentException $error){wc_activity_record($conn,(int)$cart['id'],'validation_failed',['code'=>wc_activity_validation_code($error)]);wc_flash($error->getMessage(),'danger');}
+    catch(Throwable $error){wc_activity_record($conn,(int)$cart['id'],'server_error',['code'=>'basket_update_failed']);error_log('Delivery basket update failed ('.get_class($error).').');wc_flash('We could not update the basket. Please try again.','danger');}
     wc_redirect('/cart');
 }
+if(($_SERVER['REQUEST_METHOD']??'GET')==='GET'&&empty($_SESSION['wc_activity_viewed'][(int)$cart['id']])){wc_activity_record($conn,(int)$cart['id'],'basket_viewed');$_SESSION['wc_activity_viewed'][(int)$cart['id']]=true;}
 $items=wc_items($conn,(int)$cart['id']);$values=$_SESSION['wc_checkout_values']??[];wc_page_start('Your Basket');
 if(!$items){echo '<p>Your basket is empty.</p><a href="/flowers-by-reids" class="btn btn-primary">Browse Flowers</a>';wc_page_end();return;}
 $deliveryGroups=wc_delivery_groups($conn,$items,false);$itemMap=array_column($items,null,'id');$shipping=array_sum(array_column($deliveryGroups,'shipping_pence'));
@@ -36,5 +37,5 @@ $deliveryGroups=wc_delivery_groups($conn,$items,false);$itemMap=array_column($it
 <aside class="col-lg-5"><section class="card"><div class="card-body p-4"><h2 class="h4">Basket Total</h2><p>Items <strong class="float-end">£<?=wc_cart_decimal(wc_cart_subtotal($items))?></strong></p><p>Delivery <strong class="float-end">£<?=wc_cart_decimal($shipping)?></strong></p><p class="h4">Total <span class="float-end">£<?=wc_cart_decimal(wc_cart_subtotal($items)+$shipping)?></span></p><hr>
 <form method="post" action="/checkout.php" data-checkout-details data-grouped="1"><?php wc_form_token();include __DIR__.'/checkout-buyer.php'; ?><button class="btn btn-primary w-100 mt-3" type="submit">Continue to Payment</button></form></div></section></aside></div>
 <script src="/js/basket-editor.js?v=1"></script>
-<script src="/js/postcode-check.js?v=3"></script><script src="/js/address-picker.js?v=10"></script><script src="/js/billing-address.js?v=2"></script><script src="/js/checkout-details.js?v=4"></script>
+<script src="/js/postcode-check.js?v=5"></script><script src="/js/address-picker.js?v=10"></script><script src="/js/billing-address.js?v=2"></script><script src="/js/checkout-details.js?v=4"></script>
 <?php wc_page_end(); ?>

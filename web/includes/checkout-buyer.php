@@ -4,6 +4,7 @@ $buyerDeliveryGroups=array_values(array_filter($buyerGroups,static fn($group)=>$
 $reuse=$values['billing_delivery_key']??(!isset($values['billing_country'])&&count($buyerDeliveryGroups)===1?$buyerDeliveryGroups[0]['key']:'');
 ?>
 <h2 class="h5">Cardholder’s Details</h2>
+<p class="small text-muted">We save your name and contact details as you complete these fields, so we can help if checkout fails. Basket activity is retained for 90 days. Card details go directly to Stripe.</p>
 <?php foreach(['name'=>['Name','name','text',200],'email'=>['Email Address','email','email',254],'phone'=>['Telephone Number','tel','tel',40]] as $key=>$field): ?><label class="form-label" for="buyer-<?=$key?>"><?=$field[0]?></label><input class="form-control mb-3" id="buyer-<?=$key?>" name="<?=$key?>" type="<?=$field[2]?>" autocomplete="<?=$field[1]?>" required maxlength="<?=$field[3]?>" value="<?=wc_e($values[$key]??'')?>"><?php endforeach; ?>
 <label class="form-label" for="billing-delivery-key">Use an Address from This Basket</label><select id="billing-delivery-key" name="billing_delivery_key" class="form-select mb-3" data-billing-reuse><option value="">Enter a Different Billing Address</option><?php foreach($buyerDeliveryGroups as $group): ?><option value="<?=wc_e($group['key'])?>" <?=$reuse===$group['key']?'selected':''?>><?=wc_e(wc_address_label($group['address']))?></option><?php endforeach; ?></select>
 <div data-billing-fields data-compact-billing>

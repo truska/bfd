@@ -22,6 +22,8 @@ function wc_search_private_path(string $path): bool {
     return preg_match('~[.]php(?:/|$)~',$path)===1 && !preg_match('~^/inside[.]php(?:/|$)~',$path);
 }
 function wc_search_directive_for(bool $enabled,array $site,array $server,bool $public,int $status=200,array $query=[]): string {
+    $productPath=is_string($query['url']??null)?$query['url']:($server['REQUEST_URI']??'');
+    if(preg_match('~^/?product/[^/]+/0*44/?$~D',explode('?',rawurldecode($productPath),2)[0]))return WC_SEARCH_BLOCKED;
     $private=wc_search_private_path($server['REQUEST_URI']??'/')||wc_search_private_path($server['SCRIPT_NAME']??'/');
     if(is_string($query['url']??null))$private=$private||wc_search_private_path('/'.$query['url']);
     return $enabled&&$public&&!$private&&wc_search_environment_allows($site,$server)&&in_array($server['REQUEST_METHOD']??'GET',['GET','HEAD'],true)&&$status>=200&&$status<300?'index, follow':WC_SEARCH_BLOCKED;

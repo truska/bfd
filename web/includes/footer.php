@@ -147,7 +147,7 @@
 
 				<div class="text-end imprintfooter">
 
-					<p>TVS4 | <a href="https://www.digita.agency" target="_blank">designed and coded by digita | Powered by WITE Canvas</a></p>
+					<div><form id="test-product-access" method="post" action="/wccms/test-product-access.php" hidden><input type="hidden" name="csrf_token" value=""><button type="submit" style="border:0;background:none;color:inherit;padding:0;text-decoration:underline">Test Product</button> | </form>TVS4 | <a href="https://www.digita.agency" target="_blank">designed and coded by digita | Powered by WITE Canvas</a></div><script src="/js/test-product-access.js" defer></script>
 
 				</div>
 

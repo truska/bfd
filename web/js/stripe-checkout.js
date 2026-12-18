@@ -46,8 +46,8 @@
                 document.getElementById('express-checkout-section').hidden = !available || !Object.values(available).some(Boolean);
             });
             express.on('confirm', event => confirmPayment(event));
-            element.on('ready', () => {status.textContent = '';});
-            element.on('loaderror', () => {error('The payment form could not load. Update your details to try again.'); button.disabled = true;});
+            element.on('ready', () => {status.textContent = '';window.wcBasketActivity?.('payment_ready','payment_ready');});
+            element.on('loaderror', () => {window.wcBasketActivity?.('payment_error','payment_element_failed');error('The payment form could not load. Update your details to try again.'); button.disabled = true;});
             document.getElementById('checkout-shipping').textContent = '£' + data.shipping;
             document.getElementById('checkout-destination').textContent = data.destination;
             // This HTML is rendered and escaped by our own authenticated checkout endpoint.
@@ -55,7 +55,7 @@
             details.closest('details').open = false;
             busy = false;
             showSession(actions.getSession());
-        } catch (failure) {error(failure.message); status.textContent = '';}
+        } catch (failure) {window.wcBasketActivity?.('payment_error','payment_load_failed');error(failure.message); status.textContent = '';}
         finally {busy = false; details.querySelectorAll('input,select,button').forEach(field => {field.readOnly = false;});}
     };
     details.addEventListener('input', () => {dirty = true; button.disabled = true; status.textContent = 'Update your details to refresh payment.';});
@@ -65,6 +65,7 @@
             if (walletEvent) walletEvent.paymentFailed({reason:'fail',message:'Update your details before paying.'});
             return;
         }
+        window.wcBasketActivity?.('pay_clicked','pay_clicked');
         busy = true; button.disabled = true; error('');
         try {
             const options = {phoneNumber:defaults.phoneNumber,billingAddress:defaults.billingAddress};
@@ -72,6 +73,7 @@
             const result = await actions.confirm(options);
             if (result.error) throw new Error(result.error.message);
         } catch (failure) {
+            window.wcBasketActivity?.('payment_error','payment_confirmation_failed');
             error(failure.message);
             if (walletEvent) walletEvent.paymentFailed({reason:'fail',message:failure.message});
         } finally {busy = false; showSession(actions.getSession());}

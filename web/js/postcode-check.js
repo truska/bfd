@@ -45,10 +45,12 @@
                 if(response.status !== 422 && !response.ok) throw new Error('Postcode service unavailable');
                 this.input.setCustomValidity(result.valid?'':result.message);
                 this.show(result.message,result.valid);
+                if(!result.valid)window.wcBasketActivity?.('validation_failed','postcode_outside_area');
                 if(result.valid) {this.input.value=result.postcode;this.validated=compact;this.input.dispatchEvent(new CustomEvent('postcode:valid'));}
                 return Boolean(result.valid);
             } catch(error) {
                 if(error.name === 'AbortError' || revision !== this.revision) return false;
+                window.wcBasketActivity?.('validation_failed','postcode_service_failed');
                 // The server still validates every delivery postcode when the form is submitted.
                 this.input.setCustomValidity('');this.show('We’ll verify this postcode when you continue.');return true;
             }

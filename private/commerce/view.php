@@ -17,7 +17,7 @@ function wc_page_start(string $title,bool $admin=false,?string $headingDetail=nu
     echo '</nav></div></header><main class="container py-4"><div class="alert alert-warning small">Test environment — no real payments.</div><div class="d-flex justify-content-between align-items-center gap-3 mb-4"><h1 class="h2 mb-0">'.wc_e($title).'</h1>'.(!empty($GLOBALS['wc_receipt_print'])?'<button type="button" class="btn btn-outline-secondary receipt-print-button" data-print-receipt>Print</button>':'').'</div>';
     if(isset($_SESSION['wc_flash'])){[$message,$type]=$_SESSION['wc_flash'];unset($_SESSION['wc_flash']);echo '<div class="alert alert-'.wc_e(in_array($type,['danger','success','info'],true)?$type:'info').'" role="status">'.wc_e($message).'</div>';}
 }
-function wc_page_end(): void {if (!empty($GLOBALS['wc_cms_layout'])) { wc_cms_end(); return; } echo '</main><footer class="container py-4 border-top small">Flowers by Reids · '.wc_brand_html().'</footer><script src="/assets/vendor/bootstrap/5.3.9/bootstrap.bundle.min.js"></script></body></html>';}
+function wc_page_end(): void {if (!empty($GLOBALS['wc_cms_layout'])) { wc_cms_end(); return; } echo '<script src="/js/basket-activity.js?v=1" defer></script></main><footer class="container py-4 border-top small">Flowers by Reids · '.wc_brand_html().'</footer><script src="/assets/vendor/bootstrap/5.3.9/bootstrap.bundle.min.js"></script></body></html>';}
 function wc_form_token(string $scope='store'): void {echo '<input type="hidden" name="csrf_token" value="'.wc_e(wc_csrf_token($scope)).'">';}
 
 /** Address snapshots are displayed separately; never infer old billing from a recipient. */

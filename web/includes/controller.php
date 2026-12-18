@@ -23,7 +23,11 @@ if(wc_storefront_retired_route($route)){http_response_code(410);exit('This legac
 $siteConfig = require dirname(__DIR__, 2) . '/private/site.php';
 $baseURL = $siteConfig['base_url'];
 if ($route === 'product') {
-    if (!ctype_digit($segs[2]) || (int) $segs[2] < 1 || !db_fetch_assoc(db_execute($conn, "SELECT id FROM products WHERE id = ? AND showonweb = 'Yes' AND archived_at IS NULL", [(int) $segs[2]]))) {
+    if((int)$segs[2]===44){
+        header('Cache-Control: private, no-store');
+        if(!wc_test_product_access($conn)){http_response_code(404);exit('Product not found.');}
+    }
+    if (!ctype_digit($segs[2]) || (int) $segs[2] < 1 || !db_fetch_assoc(db_execute($conn, "SELECT id FROM products WHERE id = ? AND (showonweb = 'Yes' OR ? = 1) AND archived_at IS NULL", [(int) $segs[2],(int)$segs[2]===44?1:0]))) {
         http_response_code(404); exit('Product not found.');
     }
 }
